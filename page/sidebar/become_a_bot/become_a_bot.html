@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Become a Bot</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="become_a_bot.css">
+</head>
+<body data-page="become_a_bot" data-root="../../../">
+ <script src="../../../script.js"></script>
+<script>
+    (function() {
+        var p = sessionStorage.getItem('bar-lanjut');
+        if (!p) return;
+        var m = Number(sessionStorage.getItem('bar-mulai'));
+        var b = document.createElement('div');
+        b.id = 'load-bar';
+        b.style.cssText = 'width:' + p + '%;opacity:1;transition:none';
+        document.documentElement.appendChild(b);
+    })();
+</script>
+<img src="s.jpg" class="bg-img" alt="">
+    <!-- Navbar dan sidebar dibuat otomatis oleh script.js -->
+
+    <div class="content center">
+        <div class="glass" id="glassCard">
+        <!-- ===== TAMPILAN 1: DEPAN (Login with Google + link Daftar) ===== -->
+        <div class="view" id="loginView">
+        <div class="panel-top">
+            <svg class="bot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                <path fill="none" d="M0 0h48v48H0z" />
+            </svg>
+            <h1 class="panel-text">Login to google</h1>
+            <p>
+You need a Google account to use your WhatsApp account as a bot. This account is used to store your bot's data, statistics, and settings, so everything is safe and remains there when you use it. 
+            </p>
+            </div>
+            <button class="btn-google" id="loginBtn">Login with Google</button>
+            <div class="privacy-note">Belum punya akun? <a href="#" class="switch-link to-register">Daftar</a></div>
+            <div class="privacy-note">Dengan masuk, kamu menyetujui telah <br>
+                <a href="privacy-policy.html">Privacy</a> dan <a href="privacy-policy.html">Policy</a> kami.
+            </div>
+            </div>
+            <!-- /loginView -->
+            
+            <!-- ===== TAMPILAN 2: DAFTAR (Set up your account, langkah 1-3) ===== -->
+            <div class="view view-register" id="registerView" hidden>
+                <div class="reg-top">
+                    <h1 class="panel-text">Set up your account</h1>
+                    <div class="steps" id="regSteps"></div>
+                </div>
+                
+                <div class="reg-body">
+                    <!-- ① Email + verifikasi -->
+                    <div class="reg-step" data-step="1">
+                        <input id="regEmail" class="auth-input" type="email" placeholder="Gmail">
+                        <input id="regPass" class="auth-input" type="password" placeholder="Password (min. 6 karakter)">
+                        <input id="regCode" class="auth-input" inputmode="numeric" placeholder="Kode dari email" hidden>
+                    </div>
+                    
+                    <!-- ② Foto, username, nama panjang -->
+                    <div class="reg-step" data-step="2" hidden>
+                        <img id="regAvatar" class="reg-avatar" alt="Foto profil">
+                        <input id="regFile" type="file" accept="image/*" hidden>
+                        <input id="regUsername" class="auth-input" placeholder="Username">
+                        <input id="regFullname" class="auth-input" placeholder="Nama panjang">
+                    </div>
+                    
+                    <!-- ③ Custom -->
+                    <div class="reg-step" data-step="3" hidden>
+                        <p>Akun kamu siap dipakai.</p>
+                    </div>
+                </div>
+                
+                <button class="btn-google" id="regNext">Kirim kode</button>
+                <div class="privacy-note" id="regMsg"></div>
+                <div class="privacy-note">Sudah punya akun? <a href="#" class="switch-link" id="toLogin">Masuk</a></div>
+            </div>
+            
+            <!-- ===== TAMPILAN 3: MASUK EMAIL (Gmail + password) ===== -->
+            <div class="view view-register" id="emailView" hidden>
+                <div class="reg-top">
+                    <h1 class="panel-text">Masuk</h1>
+                </div>
+                <div class="reg-body">
+                    <input id="authEmail" type="email" class="auth-input" placeholder="Gmail">
+                    <input id="authPass" type="password" class="auth-input" placeholder="Password">
+                </div>
+                <button class="btn-google" id="emailLogin">Masuk</button>
+                <div class="privacy-note" id="authMsg"></div>
+                <div class="privacy-note">Belum punya akun? <a href="#" class="switch-link to-register">Daftar</a></div>
+            </div>
+        <!-- ===== TAMPILAN 4: SETUP BOT (muncul setelah login berhasil) ===== -->
+        <div class="view view-setup" id="setupView" hidden>
+            <div class="setup-top">
+                <svg class="setup-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="8" width="16" height="11" rx="3"/>
+                    <path d="M12 8V4"/><circle cx="12" cy="3.5" r="1"/>
+                    <circle cx="9" cy="13" r="1.1" fill="#fff"/><circle cx="15" cy="13" r="1.1" fill="#fff"/>
+                    <path d="M2 12v3M22 12v3"/>
+                </svg>
+                <h1 class="panel-text">Hubungkan WhatsApp</h1>
+                <p>Pilih cara menautkan nomor WhatsApp kamu sebagai bot.</p>
+            </div>
+
+            <div class="seg" id="methodSeg" data-method="code">
+                <span class="seg-thumb"></span>
+                <button type="button" class="seg-btn" data-method="code">Pairing Code</button>
+                <button type="button" class="seg-btn" data-method="qr">Scan QR</button>
+            </div>
+
+            <div class="setup-body">
+                <div class="pane" id="paneInput">
+                    <div class="phone-field">
+                        <span class="prefix">+62</span>
+                        <input id="phoneInput" type="tel" inputmode="numeric" placeholder="8123456789" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="pane" id="paneQrIdle" hidden>
+                    <div class="hint">QR dibuat setelah tombol ditekan. Nomor tidak perlu diisi, nomor terbaca otomatis setelah QR dipindai.</div>
+                </div>
+
+                <div class="pane" id="paneCode" hidden>
+                    <div class="code-boxes" id="codeBoxes"></div>
+                    <div class="hint" id="codeTimer"></div>
+                    <div class="hint">Buka WhatsApp → Perangkat tertaut → Tautkan dengan nomor telepon, lalu masukkan kode ini.</div>
+                </div>
+
+                <div class="pane" id="paneQr" hidden>
+                    <div class="qr-box" id="qrBox"></div>
+                    <div class="hint" id="qrTimer"></div>
+                    <div class="hint">Buka WhatsApp → Perangkat tertaut → Tautkan perangkat, lalu pindai QR ini.</div>
+                </div>
+
+                <div class="pane" id="paneDone" hidden>
+                    <div class="done-badge">Bot aktif</div>
+                    <div class="done-number" id="doneNumber"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-google" id="actionBtn">Minta Kode</button>
+            <div class="privacy-note" id="setupNote"></div>
+        </div>
+    </div>
+
+    <!-- Library QR (dipakai di mode Scan QR) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="become_a_bot.js"></script>
+    <script src="cursor-build.js"></script>
+    <!-- =====================================================================
+         SCRIPT LOGIN & DAFTAR
+         [JAGA]    = fungsi login, jangan diubah kalau tidak perlu
+         [DEKORASI] = tampilan saja, aman diubah
+         ===================================================================== -->
+    <script>
+(function () {
+    function init() {
+
+        // ===== ELEMEN =====
+        const A = window.SMAuth, $ = (id) => document.getElementById(id);
+        const loginView = $('loginView'), regView = $('registerView'), emailView = $('emailView');
+
+        // ===== MASUK KE SETUP BOT SETELAH LOGIN [JAGA] =====
+        // registering = true selama pengguna masih mengisi langkah daftar,
+        // supaya panel tidak langsung loncat ke setup bot.
+        let registering = false, shown = false;
+        function go() {
+            if (A.user && !registering && !shown) { shown = true; BecomeBot.showSetup(); }
+        }
+        go();
+        window.addEventListener('smauth-change', go);
+
+        // ===== LOGIN [JAGA] =====
+        $('loginBtn').onclick = () => A.loginGoogle();
+        $('emailLogin').onclick = async () => {
+            const r = await A.loginEmail($('authEmail').value, $('authPass').value);
+            $('authMsg').textContent = r.error ? r.error.message : '';
+        };
+
+        // ===== PINDAH TAMPILAN [JAGA] =====
+        function show(v) {
+            [loginView, regView, emailView].forEach((x) => { x.hidden = x !== v; });
+        }
+        // "Daftar" (di tampilan depan atau tampilan masuk) -> UI daftar
+        document.querySelectorAll('.to-register').forEach((a) => {
+            a.onclick = (e) => {
+                e.preventDefault();
+                registering = true;
+                show(regView);
+                goStep(1);
+            };
+        });
+        // "Masuk" (di bawah UI daftar) -> form Gmail + password
+        $('toLogin').onclick = (e) => {
+            e.preventDefault();
+            registering = false;
+            show(emailView);
+            go();
+        };
+
+        // ===== DAFTAR BERTAHAP =====
+        const total = document.querySelectorAll('.reg-step').length;   // jumlah langkah dihitung otomatis dari HTML
+        let step = 1, codeSent = false, avatarFile = null;
+        const msg = (t) => { $('regMsg').textContent = t || ''; };
+
+        // [DEKORASI] Gambar indikator langkah. Gaya lingkaran ada di CSS: .step-dot / .step-line
+        function renderSteps() {
+            let h = '';
+            for (let i = 1; i <= total; i++) {
+                const cls = i < step ? 'done' : (i === step ? 'on' : '');
+                h += '<span class="step-dot ' + cls + '">' + (i < step ? '✓' : i) + '</span>';
+                if (i < total) h += '<span class="step-line ' + (i < step ? 'done' : '') + '"></span>';
+            }
+            $('regSteps').innerHTML = h;
+        }
+
+        // [DEKORASI] Teks tombol utama tiap langkah. Boleh diganti.
+        function label() {
+            $('regNext').textContent = step === 1 ? (codeSent ? 'Verifikasi' : 'Kirim kode')
+                                     : step === total ? 'Selesai' : 'Lanjut';
+        }
+
+        function goStep(n) {
+            step = n;
+            document.querySelectorAll('.reg-step').forEach((el) => { el.hidden = Number(el.dataset.step) !== n; });
+            renderSteps(); label(); msg('');
+        }
+
+        // [DEKORASI] Gambar siluet bawaan untuk foto profil (langkah 2). Boleh diganti.
+        const ph = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#444"/><circle cx="12" cy="9" r="4" fill="#888"/><path d="M4 22c0-5 4-7 8-7s8 2 8 7" fill="#888"/></svg>';
+        $('regAvatar').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(ph);
+
+        // Pilih foto profil [JAGA]
+        $('regAvatar').onclick = () => $('regFile').click();
+        $('regFile').onchange = () => {
+            const f = $('regFile').files[0];
+            if (f) { avatarFile = f; $('regAvatar').src = URL.createObjectURL(f); }
+        };
+
+        // Aksi tombol tiap langkah [JAGA].
+        // Langkah yang tidak punya aksi di sini otomatis lanjut ke langkah berikutnya.
+        // Pesan di dalam msg('...') adalah teks yang tampil ke pengguna, boleh diganti.
+        const actions = {
+            // Langkah 1: kirim kode ke email, lalu verifikasi kode
+            1: async () => {
+                const email = $('regEmail').value.trim();
+                if (!codeSent) {
+                    const pass = $('regPass').value;
+                    if (!email || pass.length < 6) return msg('Isi email dan password (min. 6 karakter).');
+                    const r = await A.signup(email, pass);
+                    if (r.error) return msg(r.error.message);
+                    if (r.data.user && r.data.user.identities && !r.data.user.identities.length)
+                        return msg('Email sudah terdaftar. Silakan Masuk.');
+                    codeSent = true; $('regCode').hidden = false; label();
+                    msg('Kode dikirim ke email kamu.');
+                } else {
+                    const r = await A.sb.auth.verifyOtp({ email: email, token: $('regCode').value.trim(), type: 'signup' });
+                    if (r.error) return msg(r.error.message);
+                    A.user = r.data.user;
+                    goStep(2);
+                }
+            },
+            // Langkah 2: simpan foto, username, dan nama panjang
+            2: async () => {
+                const username = $('regUsername').value.trim(), full = $('regFullname').value.trim();
+                if (!username || !full) return msg('Isi nama dan nama panjang.');
+                if (avatarFile) await A.uploadAvatar(avatarFile);
+                const r = await A.sb.auth.updateUser({ data: { username: username, full_name: full } });
+                if (r.error) return msg(r.error.message);
+                goStep(3);
+            }
+        };
+        // Langkah terakhir: selesai, buka setup bot
+        actions[total] = actions[total] || (async () => { registering = false; go(); });
+
+        // Tombol utama daftar [JAGA]
+        $('regNext').onclick = async () => {
+            const b = $('regNext'); b.disabled = true;
+            try { await (actions[step] || (async () => goStep(step + 1)))(); }
+            catch (e) { msg(e.message); }
+            b.disabled = false;
+        };
+
+        renderSteps();
+    }
+
+    // Tunggu auth.js siap dulu [JAGA]
+    window.SMAuth ? init() : window.addEventListener('smauth-ready', init, { once: true });
+})();
+</script>
+
+</body>
+</html>

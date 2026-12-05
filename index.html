@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="theme-color" content="#0a1f44" media="(prefers-color-scheme: dark)">
+    <title>Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<script>
+(function () {
+    var p = sessionStorage.getItem('bar-lanjut');
+    if (!p) return;
+    var m = Number(sessionStorage.getItem('bar-mulai'));
+    var b = document.createElement('div');
+    b.id = 'load-bar';
+    if (m && Date.now() - m > 1500) b.className = 'lambat';
+    b.style.cssText = 'width:' + p + '%;opacity:1;transition:none';
+    document.documentElement.appendChild(b);
+})();
+</script>
+
+    <!-- Navbar dan sidebar dibuat otomatis oleh script.js -->
+
+    <div class="content">
+        <div class="page">
+            <div class="greeting">Halo, Sanny</div>
+            <div class="subgreeting">Ini halaman HOME</div>
+            <p>Teks ini hanya ada di index.html.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

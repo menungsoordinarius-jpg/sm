@@ -1,0 +1,373 @@
+:root {
+    --bg: #131314;
+    --surface: #1e1f20;
+    --hover: #282a2c;
+    --text: #e3e3e3;
+    --muted: #c4c7c5;
+    --active-bg: #004a77;
+    --active-text: #c2e7ff;
+    --b: #131314;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;  /* hilangkan kotak biru saat disentuh */
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;              /* halaman utama tidak bisa digulung */
+    overscroll-behavior: none;     /* tanpa efek memantul */
+    touch-action: pan-x pan-y;   /* cegah zoom cubit dan double-tap */
+}
+
+body {
+    font-family: "Google Sans", "Product Sans", Roboto, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+.content {
+    margin-left: 272px;
+    height: 100dvh;                /* tinggi tetap sebesar layar */
+    overflow-y: auto;              /* kalau isinya panjang, area ini yang digulung */
+    overscroll-behavior: contain;
+}
+/* ===== PROGRESS BAR LOADING ===== */
+#load-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, #00e5ff 75%, #ffe600);   /* cyan, ujung depan kuning */
+    overflow: hidden;
+    opacity: 0;
+    z-index: 100;
+    pointer-events: none;
+    transition: width .25s ease, opacity .3s ease;
+}
+
+/* Lapisan biru tua yang menyapu dari kiri (sisi cyan) ke kanan (sisi kuning) */
+#load-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    background: #4285f4;   /* ganti ke #0a1f44 kalau mau lebih gelap */
+    transition: width .8s ease;
+}
+
+#load-bar.lambat::after {
+    width: 100%;
+}
+/* ===== NAVBAR ===== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: var(--b);
+    border: 1px solid rgba(255, 255, 255, .12);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    z-index: 30;
+}
+/* ===== IKON NAVBAR ===== */
+.menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;                 /* jarak ikon ke tulisan */
+}
+
+.nav-ico {
+    width: 20px;              /* ukuran ikon */
+    height: 20px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .menu .nav-label {
+        display: none;        /* HP kecil: hanya ikon */
+    }
+}
+
+.btn-sidebar {
+    display: none;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 20%;
+    background: none;
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.btn-sidebar:hover {
+    background: var(--hover);
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 500;
+    margin-right: auto;
+    padding-left: 4px;
+}
+
+.menu {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;      /* kalau menu kepanjangan, bisa digeser */
+    scrollbar-width: none;
+    overscroll-behavior: none;
+}
+
+.menu a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.menu a:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.menu a.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    overscroll-behavior: contain; /* geseran di sidebar tidak "menular" ke halaman di belakangnya */
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 272px;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    /*background: var(--b);*/
+    background: rgba(0, 0, 0.1, 0.65) 10%;
+    border: 1px solid rgba(255, 255, 255, .12);
+    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    z-index: 20;
+}
+
+.sidebar > * {
+    flex-shrink: 0;           /* isi tidak boleh terjepit saat layar pendek */
+}
+
+.sidebar-bottom {
+    margin-top: auto;         /* ambil semua ruang kosong di atasnya, jadi terdorong ke bawah */
+}
+
+.sidebar a:not(.generate-btn) {
+    display: block;
+    padding: 10px 16px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 20px;
+    margin-bottom: 2px;
+}
+
+.sidebar a:not(.generate-btn):hover {
+    background: var(--hover);
+}
+
+.sidebar a.active:not(.generate-btn) {
+    background: var(--active-bg);
+    color: var(--active-text);
+}
+/* ===== SUBMENU SETTINGS ===== */
+.side-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.settings-mode .side-main {
+    display: none;
+}
+
+.sidebar:not(.settings-mode) .side-settings {
+    display: none;
+}
+/* ===== TOMBOL KEMBALI "‹ Settings" ===== */
+.sidebar .side-settings a.side-back {
+    background: #2b2d31;    /* warna latar */
+    color: #a8c7fa;         /* warna tulisan */
+    border-radius: 999px;   /* bentuk: 0 kotak, 12px agak bulat, 999px pil */
+    padding: 12px 20px;     /* ukuran tombol: atas-bawah, kiri-kanan */
+    font-size: 20px;        /* ukuran tulisan */
+    font-weight: 600;       /* ketebalan: 400 normal, 600 tebal */
+    margin-bottom: 16px;    /* jarak ke menu General di bawahnya */
+}
+
+.sidebar .side-settings a.side-back:hover {
+    background: #3a3d44;    /* warna saat disentuh atau di-hover */
+}
+.settings-tab {
+    display: none;
+}
+
+.settings-tab.active {
+    display: block;
+}
+.side-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+}
+.sidebar.has-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateZ(0); /* lapisan sendiri, tidak digambar ulang saat sidebar bergeser */
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(circle 300px at 0% 100%,
+            rgba(var(--glow, 66, 133, 244), .38) 0%,
+            rgba(var(--glow, 66, 133, 244), .12) 50%,
+            rgba(var(--glow, 66, 133, 244), 0) 90%);
+}
+/* ===== OVERLAY ===== */
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+    z-index: 15;
+}
+
+.overlay.show {
+    display: block;
+}
+
+/* ===== KONTEN & HALAMAN ===== */
+.content {
+    margin-left: 272px;
+    padding: 100px 24px 40px;
+}
+
+.page h1 {
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.page p {
+    color: var(--muted);
+}
+
+.greeting {
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.subgreeting {
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    color: #5f6368;
+}
+
+/* ===== HP ===== */
+@media (max-width: 700px) {
+    .btn-sidebar {
+        display: block;
+    }
+
+    .menu a {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 90px 16px 40px;
+    }
+
+}
+
+/* HP yang sangat kecil: logo disembunyikan supaya menu muat */
+@media (max-width: 480px) {
+    .logo {
+        display: none;
+    }
+
+    .menu {
+        margin-left: auto;
+    }
+}
+/* ikon di menu sidebar */
+.side-ico { width: 22px; height: 22px; flex-shrink: 0; }
+
+.sidebar a:not(.generate-btn) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Layar vertikal (termasuk mode desktop di HP): sidebar ikon + tombol ☰ untuk memperluas */
+@media (orientation: portrait) and (min-width: 701px) {
+    .btn-sidebar {
+        display: block;
+    }
+
+    .sidebar {
+        width: 72px;
+        transition: width .25s;
+    }
+
+    .sidebar.open {
+        width: 272px;
+    }
+
+    .side-label {
+        white-space: nowrap;
+    }
+
+    /* kondisi tertutup: hanya ikon */
+    .sidebar:not(.open) .side-label {
+        display: none;
+    }
+
+    .sidebar:not(.open) a:not(.generate-btn) {
+        justify-content: center;
+        padding: 12px 0;
+    }
+
+    .sidebar:not(.open) .button-wrapper {
+        display: none;
+    }
+
+    .content {
+        margin-left: 72px;
+    }
+}

@@ -1,0 +1,174 @@
+/* settings-panel.css — panel Settings melayang di tengah, di depan halaman yang sedang dibuka.
+   Dimuat otomatis oleh script.js. */
+
+.sp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;                    /* di atas navbar, sidebar, dan konten */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.0);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    touch-action: none;              /* geser di luar panel tidak menggulung halaman */
+    overscroll-behavior: none;
+}
+
+.sp-backdrop.show {
+    opacity: 1;
+}
+
+.sp-panel {
+    width: min(720px, 100%);
+    height: min(520px, calc(100dvh - 96px));
+    display: flex;
+    flex-direction: column;
+  backdrop-filter: blur(27px);
+  -webkit-backdrop-filter: blur(27px);
+  
+  mask-image: linear-gradient(
+    to bottom, 
+    rgba(0, 0, 0, 1.00) 82%, 
+    rgba(0, 0, 0, 0.41) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom, 
+    rgba(0, 0, 0, 1.00) 82%, 
+    rgba(0, 0, 0, 0.41) 100%
+  );
+    color: var(--text, #e3e3e3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glass-panel-bg {
+  /* Komposisi Blur Atas: 30px & Bawah: 15px */
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  
+  mask-image: linear-gradient(
+    to bottom, 
+    rgba(0, 0, 0, 1.00) 0%, 
+    rgba(0, 0, 0, 0.50) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom, 
+    rgba(0, 0, 0, 1.00) 0%, 
+    rgba(0, 0, 0, 0.50) 100%
+  );
+}
+.sp-backdrop.show .sp-panel {
+    transform: none;
+}
+
+/* ===== Kepala panel: tombol kembali ===== */
+.sp-header {
+    padding: 12px 12px 4px;
+}
+
+.sp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text, #e3e3e3);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sp-back:hover {
+    background: var(--hover, #282a2c);
+}
+
+/* ===== Isi panel: menu di kiri, konten di kanan ===== */
+.sp-body {
+    flex: 1;
+    min-height: 0;                   /* supaya konten bisa digulung di dalam panel */
+    display: flex;
+    gap: 8px;
+    padding: 0 12px 12px;
+}
+
+.sp-menu {
+    width: 180px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sp-tab {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text, #e3e3e3);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sp-tab:hover {
+    background: var(--hover, #282a2c);
+}
+
+.sp-tab.active {
+    background: var(--active-bg, #004a77);
+    color: var(--active-text, #c2e7ff);
+}
+
+.sp-content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 8px 16px 16px;
+}
+
+.sp-section {
+    display: none;
+}
+
+.sp-section.active {
+    display: block;
+}
+
+.sp-section h2 {
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.sp-section p {
+    color: var(--muted, #c4c7c5);
+}
+
+/* ===== HP: menu jadi baris tab di atas konten ===== */
+@media (max-width: 560px) {
+    .sp-body {
+        flex-direction: column;
+    }
+
+    .sp-menu {
+        width: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .sp-tab {
+        white-space: nowrap;
+    }
+}

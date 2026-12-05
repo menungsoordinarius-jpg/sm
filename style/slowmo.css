@@ -1,0 +1,69 @@
+/* slowmo.css — efek Special Ability ala GTA V (abu-abu, vignette, blur tepi, zoom).
+   Dimuat otomatis oleh script.js. Pengaturan angkanya ada di slowmo.js (CONFIG). */
+
+/* Transisi halus saat masuk dan keluar slow-mo */
+.content {
+    transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Lapisan efek. Semua menutupi seluruh layar di bawah panel Settings (z-index 99; panel = 100).
+   Nilai yang berubah-ubah (opacity, filter, transform) diatur slowmo.js lewat progres animasi. */
+.sm-grade,
+.sm-edge-blur,
+.sm-vignette {
+    pointer-events: none;     /* sentuhan menembus ke bawah */
+    display: none;            /* disembunyikan sampai slow-mo aktif */
+    z-index: 99;
+}
+
+.sm-grade {
+    position: fixed;
+    inset: 0;                 /* filter abu-abu untuk semua yang ada di belakang panel: UI + gambar */
+}
+
+/* Blur 8px + hitam-putih hanya di tepi layar, tengah tetap jernih */
+.sm-edge-blur {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    --sm-in: 68%;
+    --sm-out: 106%;
+    backdrop-filter: blur(8px) grayscale(100%) contrast(106%);
+    -webkit-backdrop-filter: blur(8px) grayscale(100%) contrast(106%);
+    mask-image: radial-gradient(circle farthest-corner at center,
+        transparent var(--sm-in),
+        rgba(0, 0, 0, 0.45) calc(var(--sm-in) + (var(--sm-out) - var(--sm-in)) * 0.55),
+        #000 var(--sm-out));
+    -webkit-mask-image: radial-gradient(circle farthest-corner at center,
+        transparent var(--sm-in),
+        rgba(0, 0, 0, 0.45) calc(var(--sm-in) + (var(--sm-out) - var(--sm-in)) * 0.55),
+        #000 var(--sm-out));
+}
+
+/* Vignette gelap yang merambat masuk dari tepi layar (sama dengan contoh: kotak 145% di tengah) */
+.sm-vignette {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 145vw;
+    height: 145vh;
+    margin-left: -72.5vw;
+    margin-top: -72.5vh;
+    opacity: 0;
+    background: radial-gradient(circle at center,
+        rgba(110, 185, 230, 0.04) 24%,
+        rgba(12, 26, 42, 0.42) 50%,
+        rgba(5, 10, 18, 0.88) 74%,
+        rgba(2, 5, 10, 0.96) 100%);
+    mix-blend-mode: multiply;
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scale(1.42);
+}
+
+/* Canvas efek yang dipasang di atas <img data-slowmo> (ukuran & posisinya diatur slowmo.js) */
+.sm-img-fx {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+}

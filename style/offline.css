@@ -1,0 +1,88 @@
+.offline-screen {
+    position: fixed;
+    top: 60px;
+    left: 272px;
+    right: 0;
+    aspect-ratio: 1440 / 420;
+    container-type: inline-size;
+    z-index: 10;
+    display: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, #02023a 0%, #0a0a40 60%, #141450 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
+    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+    pointer-events: none;
+    color: #fff;
+}
+.offline-screen.show { display: block; }
+
+/* awan (SVG) */
+.offline-clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* lapisan bintang, di bawah tulisan */
+.offline-stars { position: absolute; inset: 0; }
+
+.o-star {
+    position: absolute;
+    width: var(--s, 2px);
+    height: var(--s, 2px);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 var(--g, 2px) rgba(255, 255, 255, .8);
+    opacity: 0;
+    animation: o-twinkle var(--t, 4s) ease-in-out infinite;
+}
+@keyframes o-twinkle {
+    0%, 100% { opacity: 0; transform: scale(.4); }
+    50%      { opacity: 1; transform: scale(1); }
+}
+
+.o-shoot {
+    position: absolute;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+    box-shadow: 0 0 6px rgba(255, 255, 255, .6);
+    opacity: 0;
+    animation: o-shoot 1.2s ease-out forwards;
+}
+@keyframes o-shoot {
+    0%   { opacity: 0; transform: rotate(var(--a)) translateX(0); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)); }
+}
+
+/* tulisan, di atas bintang */
+.offline-text {
+    position: absolute;
+    left: 50%;
+    top: 20%;
+    transform: translateX(-50%);
+    text-align: center;
+    white-space: nowrap;
+    font-family: "OfflineFont", "Orbitron", system-ui, sans-serif;
+    text-shadow: 0 0 12px rgba(180, 200, 255, .6);
+}
+.offline-title {
+    font-size: clamp(1.1rem, 4vw, 2.2rem);
+    font-size: clamp(1.1rem, 3.6cqw, 2.4rem);
+    font-weight: 700;
+}
+.offline-sub {
+    font-size: .45em;
+    letter-spacing: .14em;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+@media (max-width: 700px) {
+    .offline-screen { left: 0; }
+}
+@media (orientation: portrait) and (min-width: 701px) {
+    .offline-screen { left: 72px; }
+}

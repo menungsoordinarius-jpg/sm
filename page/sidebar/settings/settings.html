@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Settings</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="settings.css">
+</head>
+<body data-page="settings" data-root="../../../">
+
+    <!-- Navbar dan sidebar dibuat otomatis oleh script.js -->
+
+    <div class="content">
+        <div class="settings-tab page active" data-tab="general" id="panel">
+        <div class="head">
+            <h1>General</h1>
+        </div>
+            <div class="display_p">
+                <div class="img-wrap" style="--img: url('1.jpg')">
+                  <img src="1.jpg" alt="">
+                  <div class="ext"><i></i><i></i><i></i></div>
+                  <p>name account<span>@username</span></p>
+                </div>
+            </div>
+<div class="setting">
+    <div class="setting-info">
+        <h2>Language</h2>
+        <p>Pilih bahasa tampilan.</p>
+    </div>
+    <select id="lang">
+        <option value="id">Indonesia</option>
+        <option value="en">English</option>
+    </select>
+</div>
+
+<div class="setting">
+    <div class="setting-info">
+        <h2>Theme</h2>
+        <p>Pilih tema tampilan.</p>
+    </div>
+    <div class="seg" id="theme">
+        <button data-v="dark">Dark</button>
+        <button data-v="light">Light</button>
+        <button data-v="system">System</button>
+    </div>
+</div>
+        </div>
+
+        <div class="settings-tab page" data-tab="appearance">
+          <div class="head">
+      <h1>Appearance</h1>
+  </div>
+  <p>Isi pengaturan Appearance.</p>
+    </div>
+
+    <script src="../../../script.js"></script>
+    <script src="settings.js"></script>
+</body>
+</html>

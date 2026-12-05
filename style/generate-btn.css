@@ -1,0 +1,146 @@
+/* Tombol spesial "become a bot" (gaya Gemini). Dimuat otomatis oleh script.js */
+
+/* ===== TOMBOL GEMINI (pengecualian, tidak ikut warna biru) ===== */
+.button-wrapper {
+    position: relative;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    margin: 4px 0 16px;
+    box-sizing: border-box;
+}
+
+.mainbtn {
+    width: 100%;
+}
+
+.generate-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    text-decoration: none;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 2px solid rgba(130, 150, 255, .4);
+    background: linear-gradient(180deg, rgba(18, 22, 60, .95), rgba(5, 8, 30, .98));
+    color: var(--text);
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+    text-transform: lowercase;
+    cursor: pointer;
+    overflow: hidden;
+    z-index: 2;
+    transition: transform .15s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow .3s ease, border-color .3s ease;
+    box-shadow: inset 0 0 15px rgba(100, 120, 255, .15), 0 0 15px rgba(80, 100, 255, .12);
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    user-select: none;
+}
+
+/* bintik bintang statis di dalam tombol */
+.generate-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.25) 1px, transparent 2px),
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,.2) 1px, transparent 2px),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,.2) 1px, transparent 2px);
+    opacity: .6;
+    pointer-events: none;
+}
+
+.generate-btn:hover {
+    border-color: rgba(140, 170, 255, .8);
+    box-shadow: inset 0 0 20px rgba(110, 140, 255, .25), 0 0 25px rgba(90, 120, 255, .35);
+    transform: translateY(-1px);
+}
+
+.generate-btn:active {
+    transform: scale(0.97);
+}
+
+/* teks dengan glow yang memudar */
+.btn-text {
+    position: relative;
+    z-index: 3;
+    transition: text-shadow 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.button-wrapper.active-effect .btn-text {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 15px rgba(139, 92, 246, 0.7);
+    transition: text-shadow 0.1s ease, color 0.1s ease;
+}
+
+/* cahaya latar spektrum Gemini */
+.ambient-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 20px;
+    background: #4f6fff;
+    border-radius: 50%;
+    filter: blur(20px);
+    opacity: .7;
+    pointer-events: none;
+    z-index: 1;
+    transition: left 2s cubic-bezier(0.16, 1, 0.3, 1), width 2s cubic-bezier(0.16, 1, 0.3, 1), height 2s cubic-bezier(0.16, 1, 0.3, 1),
+                bottom 2s cubic-bezier(0.16, 1, 0.3, 1), opacity 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ambient-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 200%;
+    background: linear-gradient(90deg, #4285f4, #9b51e0, #e91e63, #f4b400, #4285f4);
+    background-size: 300% 100%;
+    opacity: 0;
+    transition: opacity 2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: gemini-glow-flow 1.5s linear infinite;
+}
+
+.button-wrapper.active-effect .ambient-glow {
+    left: 50%;
+    width: 90%;
+    height: 50px;
+    bottom: -2px;
+    opacity: 0.95;
+    transition: left 0.1s ease, width 0.1s ease, height 0.1s ease, bottom 0.1s ease, opacity 0.1s ease;
+}
+
+.button-wrapper.active-effect .ambient-glow::after {
+    opacity: 1;
+    transition: opacity 0.1s ease;
+}
+
+@keyframes gemini-glow-flow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+/* partikel berkilau */
+.sparkle-particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 4;
+    background: #ffffff;
+    box-shadow: 0 0 8px #ffffff;
+    animation: sparkle-shoot 1.2s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes sparkle-shoot {
+    0%   { transform: translate(0, 0) scale(1.3); opacity: 1; }
+    100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
+}

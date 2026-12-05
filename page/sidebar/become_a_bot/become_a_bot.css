@@ -1,0 +1,536 @@
+/* =====================================================================
+   become_a_bot.css
+   Tanda di komentar:
+   [UBAH]  = aman diubah untuk mengganti tampilan (warna, jarak, ukuran)
+   [JAGA]  = bagian struktur, jangan diubah kalau tidak perlu
+   ===================================================================== */
+
+
+/* =====================================================================
+   0. DASAR
+   ===================================================================== */
+
+/* Animasi putar untuk outline + aura panel [JAGA] */
+@property --angle {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+}
+@keyframes spin { to { --angle: 360deg; } }
+
+:root {
+    --text: #e3e3e3;     /* [UBAH] warna tulisan utama */
+    --muted: #b0b0b0;    /* [UBAH] warna tulisan redup */
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+/* Elemen dengan atribut hidden selalu tersembunyi [JAGA] */
+[hidden] { display: none !important; }
+
+
+/* =====================================================================
+   1. LATAR & POSISI PANEL
+   ===================================================================== */
+
+/* Gambar latar layar penuh */
+.bg-img {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;       /* memenuhi layar, tidak melar */
+    z-index: -1;             /* di belakang panel */
+}
+
+/* Halaman dengan panel di tengah layar */
+.content.center {
+    display: flex;
+    justify-content: center;   /* tengah kiri-kanan */
+    align-items: center;       /* tengah atas-bawah */
+    overflow: hidden;
+    min-height: 100dvh;
+}
+
+/* Tiap "tampilan" (login / daftar / masuk) tidak punya kotak sendiri:
+   isinya langsung menjadi isi panel. Karena itu tombol dengan
+   margin-top: auto bisa turun ke dasar panel. [JAGA] */
+.view { display: contents; }
+
+
+/* =====================================================================
+   2. PANEL KACA (kotak utama)
+   ===================================================================== */
+
+.glass {
+    /* ----- [UBAH] bentuk ----- */
+    --r: 28px;          /* radius sudut */
+    --ring: 2px;        /* tebal outline warna */
+    --m: 80px;          /* ruang untuk aura di luar panel */
+    --e: 4px;           /* aura keluar sedikit dari tepi panel */
+
+    /* ----- [UBAH] bagian outline yang tersembunyi (kiri atas) -----
+       Makin besar angka = makin banyak outline yang hilang */
+    --fade-from: 28%;   /* outline mulai muncul setelah titik ini */
+    --fade-to: 78%;     /* outline baru penuh setelah titik ini */
+
+    /* ----- [UBAH] warna outline (tampilan login) ----- */
+    --stops:
+        #fbbc04 0deg,
+        #f57c00 50deg,
+        #ea4335 100deg,
+        #6e6e6e80 150deg,      /* abu-abu transparan: jeda merah -> biru */
+        #6e6e6e80 190deg,
+        #4285f4 240deg,
+        #34a853 300deg,
+        #fbbc04 360deg;
+
+    /* ----- [UBAH] warna aura (sama, abu-abunya transparan penuh) ----- */
+    --aura-stops:
+        #fbbc04 0deg,
+        #f57c00 50deg,
+        #ea4335 100deg,
+        #6e6e6e00 150deg,
+        #6e6e6e00 190deg,
+        #4285f4 240deg,
+        #34a853 300deg,
+        #fbbc04 360deg;
+
+    /* ----- [JAGA] ukuran & tata letak ----- */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(340px, 100%);       /* [UBAH] lebar maksimum panel */
+    height: auto;                  /* panel memanjang mengikuti isi */
+    min-height: 400px;             /* [UBAH] tinggi minimum panel */
+    padding: 28px 26px;            /* [UBAH] ruang dalam panel */
+    border-radius: var(--r);
+
+    /* [UBAH] warna latar & blur kaca */
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.99) 0%, rgba(0, 0, 0, 0) 100%);
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+
+    animation: spin 4s linear infinite;   /* [UBAH] 4s = kecepatan putar outline + aura */
+}
+
+/* OUTLINE: gradien dipotong jadi cincin tipis [JAGA] */
+.glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--ring);
+    background: conic-gradient(from var(--angle), var(--stops));
+    mask:
+        /* bagian outline yang tidak terlihat: kiri atas */
+        linear-gradient(135deg, transparent var(--fade-from), #000 var(--fade-to)) border-box intersect,
+        /* cincin: seluruh kotak dikurangi bagian dalam */
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0) border-box;
+    pointer-events: none;
+}
+
+/* AURA: di-blur, bagian tengahnya dilubangi supaya panel kaca
+   hanya mem-blur latar asli, bukan warna aura [JAGA] */
+.glass::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--m) * -1);
+    padding: var(--m);
+    border-radius: calc(var(--r) + var(--m));
+    background:
+        conic-gradient(from var(--angle), var(--aura-stops))
+        center / calc(100% - (var(--m) - var(--e)) * 2) calc(100% - (var(--m) - var(--e)) * 2)
+        no-repeat;
+    filter: blur(32px);      /* [UBAH] kelembutan aura */
+    opacity: .3;             /* [UBAH] terang redupnya aura */
+    z-index: -1;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0) border-box;
+    pointer-events: none;
+}
+
+/* Matikan animasi kalau HP diatur "kurangi gerakan" */
+@media (prefers-reduced-motion: reduce) {
+    .glass { animation: none; }
+}
+
+
+/* =====================================================================
+   3. TULISAN & TOMBOL UMUM (dipakai semua tampilan)
+   ===================================================================== */
+
+/* Judul di tiap tampilan */
+.panel-text {
+    margin: 12px 0 0;          /* [UBAH] jarak judul dari logo */
+    font-size: 16px;           /* [UBAH] ukuran judul */
+    text-align: center;
+}
+
+/* Paragraf kecil di dalam panel */
+.glass p {
+    margin: 8px 0 0;
+    padding: 0 20px;           /* supaya teks tidak mepet pinggir panel */
+    font-size: 10px;           /* [UBAH] ukuran tulisan */
+    line-height: 1.5;
+    opacity: .55;              /* [UBAH] makin kecil = makin redup */
+    text-align: center;
+}
+
+/* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) */
+.btn-google {
+    align-self: center;
+    margin-top: auto;          /* [JAGA] mendorong tombol ke dasar panel */
+    margin-bottom: 15px;       /* [UBAH] jarak ke tulisan di bawah tombol */
+    flex-shrink: 0;
+    width: auto;
+    min-width: 180px;          /* [UBAH] lebar minimum tombol */
+    padding: 12px;
+    background: #fff;          /* [UBAH] warna tombol */
+    color: #222;               /* [UBAH] warna tulisan tombol */
+    border: none;
+    border-radius: 50px;       /* [UBAH] kebulatan tombol */
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-google:active {
+    background: #e8e8e8;       /* warna saat ditekan */
+}
+
+/* Kolom isian (email, password, username, dll.) */
+.auth-input {
+    width: 100%;
+    padding: 12px 16px;
+    margin-top: 10px;                        /* [UBAH] jarak antar kolom */
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.2);  /* [UBAH] garis tepi kolom */
+    background: rgba(255,255,255,.08);       /* [UBAH] warna isi kolom */
+    color: #fff;
+    font-size: 15px;
+}
+
+/* Tulisan kecil di bawah tombol (Daftar / Masuk / Privacy Policy) */
+.privacy-note {
+    text-align: center;
+    text-wrap: balance;        /* baris dibagi seimbang */
+    padding: 0 20px;
+    font-size: 10px;           /* [UBAH] ukuran tulisan */
+}
+.privacy-note a {
+    color: #4da3ff;            /* [UBAH] warna Privacy / Policy */
+    text-decoration: none;
+}
+.privacy-note a:active { text-decoration: underline; }
+.privacy-note .switch-link {
+    color: #4d9bff;            /* [UBAH] warna link "Daftar" / "Masuk" */
+    text-decoration: none;
+    font-weight: 600;
+}
+.privacy-note.locked { opacity: .5; pointer-events: none; }
+
+
+/* =====================================================================
+   4. TAMPILAN DEPAN (Login with Google)
+   ===================================================================== */
+
+/* Bagian atas: logo + judul + penjelasan */
+.panel-top {
+    flex: 1;                       /* ambil semua sisa ruang */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: 12px;             /* [UBAH] jarak logo dari tepi atas panel */
+}
+
+.bot-svg {
+    display: block;
+    width: 50px;                   /* [UBAH] ukuran logo Google */
+    height: 50px;
+}
+
+#loginBtn { margin-top: 14px; margin-bottom: 14px; }   /* [UBAH] jarak tombol Google */
+
+/* Jarak antara "Belum punya akun?" dan "Privacy Policy" */
+#loginView .privacy-note + .privacy-note { margin-top: 14px; }   /* [UBAH] */
+
+
+/* =====================================================================
+   5. TAMPILAN DAFTAR ("Set up your account")
+   ===================================================================== */
+
+/* Bagian atas: logo Google (dari ::before) + judul + indikator langkah */
+.reg-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;             /* [UBAH] jarak logo dari tepi atas panel */
+}
+.reg-top .panel-text { margin-top: 4px; }   /* [UBAH] jarak judul ke logo (negatif = lebih dekat) */
+
+/* Logo Google di tampilan Daftar dan Masuk (digambar lewat CSS) */
+.reg-top::before {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    width: 50px;                   /* [UBAH] ukuran logo */
+    height: 50px;
+    margin-bottom: 0;
+    background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Indikator langkah: ①———②—③ */
+.steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 14px 0 4px;            /* [UBAH] jarak indikator ke judul */
+}
+.step-dot {
+    width: 26px; height: 26px;     /* [UBAH] ukuran lingkaran */
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,.12);   /* [UBAH] langkah belum dicapai */
+    color: #fff;
+}
+.step-dot.on   { background: #fff; color: #222; }   /* [UBAH] langkah sekarang */
+.step-dot.done { background: #4285f4; }             /* [UBAH] langkah selesai */
+.step-line {
+    flex: 1;
+    max-width: 48px;                                /* [UBAH] panjang garis penghubung */
+    height: 2px;
+    background: rgba(255,255,255,.2);
+}
+.step-line.done { background: #4285f4; }
+
+/* Isi langkah */
+.reg-body {
+    width: 100%;
+    margin-top: 6px;
+    margin-bottom: 16px;
+}
+.reg-step { width: 100%; }
+
+/* Foto profil (langkah 2) */
+.reg-avatar {
+    display: block;
+    width: 84px; height: 84px;                 /* [UBAH] ukuran foto */
+    margin: 8px auto 0;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,.4);    /* [UBAH] bingkai foto */
+    background: #333;
+}
+
+/* Tombol & pesan di tampilan Daftar dan Masuk */
+#emailLogin, #regNext { margin-top: auto; margin-bottom: 15px; }
+#authMsg, #regMsg { margin-top: 8px; min-height: 0; }
+#authMsg:empty, #regMsg:empty { display: none; }          /* [UBAH] tempat pesan error */
+
+
+/* =====================================================================
+   6. TAMPILAN SETUP BOT (muncul setelah login berhasil)
+   ===================================================================== */
+
+/* Warna outline + aura jadi biru-ungu [UBAH] */
+.glass.is-setup {
+    --stops:
+        #4285f4 0deg,
+        #5b6cf0 50deg,
+        #8e5cf5 100deg,
+        #6e6e6e80 150deg,
+        #6e6e6e80 190deg,
+        #a855f7 240deg,
+        #6c5ce7 300deg,
+        #4285f4 360deg;
+
+    --aura-stops:
+        #4285f4 0deg,
+        #5b6cf0 50deg,
+        #8e5cf5 100deg,
+        #6e6e6e00 150deg,
+        #6e6e6e00 190deg,
+        #a855f7 240deg,
+        #6c5ce7 300deg,
+        #4285f4 360deg;
+}
+
+/* Tampilan setup memakai kotak sendiri (beda dengan login/daftar) [JAGA] */
+.view-setup { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+
+.setup-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+}
+.setup-icon { display: block; width: 40px; height: 40px; }   /* [UBAH] ukuran ikon bot */
+
+/* ----- Tombol pilihan: Pairing Code | Scan QR ----- */
+.seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 14px;
+    padding: 3px;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, .08);
+}
+.seg-thumb {                                   /* penanda pilihan yang bergeser */
+    position: absolute;
+    top: 3px; bottom: 3px; left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 50px;
+    background: rgba(255, 255, 255, .2);       /* [UBAH] warna penanda */
+    transition: transform .25s ease;
+}
+.seg[data-method="qr"] .seg-thumb { transform: translateX(100%); }
+.seg-btn {
+    position: relative;
+    z-index: 1;
+    padding: 9px 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .6;
+    cursor: pointer;
+}
+.seg[data-method="code"] .seg-btn[data-method="code"],
+.seg[data-method="qr"]   .seg-btn[data-method="qr"] { opacity: 1; }
+.seg.locked { pointer-events: none; opacity: .6; }
+
+/* ----- Area isi (input / kode / QR) ----- */
+.setup-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 14px 0;
+}
+.pane { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hint {
+    font-size: 10px;
+    line-height: 1.5;
+    opacity: .55;
+    text-align: center;
+    padding: 0 8px;
+}
+
+/* ----- Input nomor WhatsApp ----- */
+.phone-field {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    overflow: hidden;
+}
+.phone-field:focus-within { border-color: rgba(255, 255, 255, .4); }
+.phone-field.error { border-color: #ea4335; }     /* [UBAH] warna garis saat nomor salah */
+.phone-field .prefix {
+    padding: 0 10px 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: .8;
+    border-right: 1px solid rgba(255, 255, 255, .12);
+}
+.phone-field input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 14px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font-size: 15px;
+    letter-spacing: .5px;
+}
+.phone-field input:disabled { opacity: .5; }
+
+/* ----- Kotak pairing code XXXX-XXXX ----- */
+.code-boxes { display: flex; align-items: center; gap: 5px; }
+.code-boxes .box {
+    width: 24px; height: 34px;                 /* [UBAH] ukuran kotak huruf */
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .1);
+    font-size: 16px;
+    font-weight: 700;
+    font-family: monospace;
+}
+.code-boxes .dash { opacity: .5; }
+
+
+/* =====================================================================
+   7. KOTAK QR
+   ===================================================================== */
+
+.qr-box {
+    position: relative;
+    overflow: hidden;
+    display: grid; place-items: center;
+    width: 150px; height: 150px;               /* [UBAH] ukuran kotak QR */
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+    color: #222;
+    font-size: 11px;
+    text-align: center;
+    word-break: break-all;
+    transition: background .3s;
+}
+.qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; }
+
+.qr-box.loading { background: #3a3c44; }       /* [UBAH] warna abu-abu saat memuat */
+.qr-box.expired { opacity: .25; filter: blur(2px); }   /* QR kedaluwarsa */
+
+/* Efek tirai terbuka saat QR muncul */
+.qr-box.unveil::after {
+    content: ""; position: absolute; inset: 0;
+    border-radius: inherit; pointer-events: none; z-index: 5;
+    background: #3a3c44;                       /* samakan dengan .qr-box.loading */
+
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 33%, #000 66%, #000 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 33%, #000 66%, #000 100%);
+    -webkit-mask-size: 100% 300%;
+            mask-size: 100% 300%;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+
+    animation: qrUnveil .6s ease-in-out both;  /* [UBAH] .6s = kecepatan tirai */
+}
+@keyframes qrUnveil {
+    from { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+    to   { -webkit-mask-position: 0 0;    mask-position: 0 0; }
+}
+
+/* ----- Efek glow di sekeliling QR (dibuat oleh qrGlow di JS) ----- */
+.qr-box .qr-layer {
+    position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+}
+.qr-box .qr-outline {
+    padding: 2px;                              /* [UBAH] tebal garis glow */
+    background: var(--go); z-index: 3;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.qr-box .qr-a1 {                               /* aura luar, jangkauan 40px */
+    background: var(--g1); z-index: 1;
+    -webkit-mask-image: linear-gradient(to bottom,#000,transparent 40px), linear-gradient(to top,#000,transparent 40px), linear-gradient(to right,#000,transparent 40px), linear-gradient(to left,#000,transparent 40px);
+            mask-image: linear-gradient(to bottom,#000,transparent 40px), linear-gradient(to top,#000,transparent 40px), linear-gradient(to right,#000,transparent 40px), linear-gradient(to left,#000,transparent 40px);
+}
+.qr-box .qr-a2 {                               /* aura dalam, jangkauan 18px */
+    background: var(--g2); z-index: 2;
+    -webkit-mask-image: linear-gradient(to bottom,#000,transparent 18px), linear-gradient(to top,#000,transparent 18px), linear-gradient(to right,#000,transparent 18px), linear-gradient(to left,#000,transparent 18px);
+            mask-image: linear-gradient(to bottom,#000,transparent 18px), linear-gradient(to top,#000,transparent 18px), linear-gradient(to right,#000,transparent 18px), linear-gradient(to left,#000,transparent 18px);
+}

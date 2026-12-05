@@ -1,0 +1,75 @@
+/* Kanvas efek sentuhan layar penuh */
+#fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;  /* supaya tombol & menu tetap bisa diklik */
+    z-index: 9999;         /* di atas navbar (30) dan sidebar (20) */
+}
+
+/* ===== Menu Touch Effect di Settings ===== */
+.te-item {
+    margin-bottom: 18px;
+}
+
+.te-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.te-name {
+    font-weight: 500;
+}
+
+.te-use {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: #2b2d31;
+    color: #a8c7fa;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.te-item.selected .te-use {
+    background: #004a77;
+    color: #c2e7ff;
+}
+
+.te-box {
+    position: relative;
+    height: 150px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #3a2e28 0%, #1c1613 100%);
+    border: 1px solid rgba(255, 255, 255, .12);
+    touch-action: none;           /* geseran di kotak ini tidak menggulung panel */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.te-item.selected .te-box {
+    border-color: #a8c7fa;
+}
+
+.te-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.te-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 245, 230, .55);
+    pointer-events: none;
+}
