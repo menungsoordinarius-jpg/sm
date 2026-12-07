@@ -22,7 +22,7 @@
     // false = tampilan setup baru terbuka setelah login sungguhan berhasil
     //         (dipanggil lewat BecomeBot.showSetup() dari script login di HTML).
     // PENTING: untuk login Supabase yang asli, ubah menjadi false.
-    var DEMO_MODE = true;
+    var DEMO_MODE = false;
 
     var CODE_TTL = 60;   // [UBAH] detik masa berlaku pairing code
     var QR_TTL = 60;     // [UBAH] detik masa berlaku QR

@@ -5,15 +5,29 @@
 
 (function () {
 
+    // Kalau file ini termuat dua kali (mis. dari script.js DAN tag <script> di HTML), pakai yang pertama saja
+    if (window.__cursorBuildLoaded) return;
+    window.__cursorBuildLoaded = true;
+
     // ================= PENGATURAN (ubah di sini saja) =================
-    const CFG = {
+    const CFG_DEFAULT = {
         // Class panel yang dianimasikan
         PANEL: '.glass',
 
         // Elemen DI DALAM panel yang dimunculkan satu per satu (pisahkan dengan koma).
         // Elemen yang sedang tersembunyi ([hidden]) otomatis dilewati.
         UNITS: '.bot-svg, .setup-icon, .panel-text, p, .seg, .phone-field, .hint, ' +
-               '.code-boxes, .qr-box, .done-badge, .done-number, .btn-google, .privacy-note',
+               '.code-boxes, .qr-box, .done-badge, .done-number, .btn-google, .privacy-note, ' +
+               '.steps > *, .reg-top, .auth-input',
+
+        // Mode animasi bawaan (pengguna bisa mengubahnya di Settings > Cursor Animation,
+        // pilihan pengguna disimpan di perangkatnya dan menang atas nilai ini):
+        //   'full' = animasi lengkap (kecepatan normal)
+        //   'fast' = animasi lebih cepat (FAST_SPEED kali lipat)
+        //   'off'  = tanpa animasi, isi panel langsung tampil
+        ANIMATION: 'full',
+        FAST_SPEED: 2.5,
+        SAVE_KEY: 'cb-animation',
 
         // Efek jalan saat halaman dibuka?
         ON_LOAD: true,
@@ -33,11 +47,20 @@
         // Warna pengisi palet (solid). Satu slot selalu diganti warna asli elemen.
         PALETTE: ['#4285f4', '#d97757', '#10b981', '#f43f5e', '#8b5cf6', '#ffc83d'],
 
+        // Fungsi halaman yang dibungkus supaya didahului transisi hapus -> bangun ulang.
+        // Kosongkan '' kalau halaman lain tidak punya fungsi seperti itu.
+        HOOK: 'BecomeBot.showSetup',
+
         // Tombol login. Saat ditekan, kursor menyeleksi & menghapus isi panel dulu,
         // baru tampilan setelah login dibangun ulang. Kosongkan '' kalau login
         // sungguhan (kamu memanggil BecomeBot.showSetup() sendiri; itu tetap
         // otomatis memakai transisi ini).
         LOGIN_TRIGGER: '#loginBtn',
+
+        // Link/tombol pengganti tampilan (mis. "Daftar" dan "Masuk"). Saat diklik, kursor
+        // menyeleksi & menghapus isi panel dulu, lalu klik diteruskan ke kodemu dan
+        // tampilan barunya dibangun kursor. Selector, pisahkan dengan koma.
+        SWITCH_TRIGGER: '.to-register, #toLogin',
 
         // 6 kursor: n = label, c = warna, t = warna tulisan label, gem = gradasi ala Gemini
         BOTS: [
@@ -49,11 +72,23 @@
             { n: 'astra', c: '#8b5cf6', t: '#ffffff' }
         ]
     };
+    // Bisa juga diatur per halaman TANPA menyunting file ini: tulis sebelum memuat skrip,
+    //   <script>window.CURSOR_BUILD = { PANEL: '.kartu', UNITS: 'h1, p, button' };</script>
+    const CFG = Object.assign({}, CFG_DEFAULT, window.CURSOR_BUILD || {});
     // ===================================================================
 
     const panel = document.querySelector(CFG.PANEL);
+    mountSettings();            // pilihan animasi di Settings tetap dipasang walau halaman ini tidak punya panel
     if (!panel) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function level() {
+        try {
+            const v = localStorage.getItem(CFG.SAVE_KEY);
+            if (v === 'full' || v === 'fast' || v === 'off') return v;
+        } catch (e) {}
+        return CFG.ANIMATION;
+    }
+    function noAnim() { return reduce || level() === 'off'; }
     const root = document.documentElement;
 
     // CSS kecil yang dibutuhkan efek (dibuat otomatis)
@@ -61,6 +96,8 @@
     style.textContent =
         '.cb-hid{visibility:hidden}' +
         'html.cb-building ' + CFG.PANEL + '{pointer-events:none}' +
+        '[data-cb-ps-before]::before{background-image:var(--cb-ps-before)!important}' +
+        '[data-cb-ps-after]::after{background-image:var(--cb-ps-after)!important}' +
         '#cb-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}';
     document.head.appendChild(style);
 
@@ -108,6 +145,7 @@
             const ty = document.createElement('span'), th = document.createElement('span');
             const s = n.nodeValue, par = n.parentNode;
             th.style.visibility = 'hidden'; th.textContent = s;
+            ty.dataset.cb = '1'; th.dataset.cb = '1';
             par.insertBefore(ty, n); par.insertBefore(th, n); par.removeChild(n);
             const o = { orig: n, ty: ty, th: th, s: s };
             typing.push(o); segs.push(o);
@@ -163,7 +201,7 @@
 
     // ---------- hapus isi panel (sebelum tampilan login diganti) ----------
     function eraseThen(done) {
-        if (reduce) { done(); return; }
+        if (noAnim()) { done(); return; }
         restoreText(); clearTimeout(safety);
         const found = [].slice.call(panel.querySelectorAll(CFG.UNITS));
         erased = found.filter(function (e, i) { return found.indexOf(e) === i && e.getClientRects().length; });
@@ -189,22 +227,166 @@
 
     // ---------- pilih warna ----------
     function isPick(e) { return CFG.PICK && e !== panel && e.matches(CFG.PICK); }
-    function gray(e) { e.style.setProperty('filter', 'grayscale(1)', 'important'); picked.push(e); }
-    function ungray(e) { e.style.removeProperty('filter'); }
-    function clearGray() { picked.forEach(ungray); picked = []; }
-    // Semua warna asli elemen dari CSS: latar, tulisan, garis tepi (yang benar-benar dipakai)
-    function realColors(e) {
-        const cs = getComputedStyle(e), out = [];
-        function add(col) {
-            if (!col || col === 'transparent') return;
-            const m = col.match(/rgba?\(([^)]+)\)/);
-            if (m) { const v = m[1].split(',').map(parseFloat); if (v.length > 3 && v[3] === 0) return; }
-            if (out.indexOf(col) < 0) out.push(col);
+    // Semua elemen (HTML maupun SVG): warna CSS-nya diabu-abukan dulu bagian demi bagian
+    // (latar, tulisan, garis tepi; fill/stroke untuk SVG). Begitu kursor memilih sebuah
+    // warna, bagian yang warnanya sama langsung kembali berwarna.
+    function colored(c) {
+        const m = c && c.match(/rgba?\(([^)]+)\)/);
+        if (!m) return false;
+        const v = m[1].split(',').map(parseFloat);
+        return v.length < 4 || v[3] > 0;
+    }
+    function hasText(d) {
+        return [].some.call(d.childNodes, function (n) {
+            return (n.nodeType === 3 && n.nodeValue.trim()) || (n.nodeType === 1 && n.dataset && n.dataset.cb);
+        });
+    }
+    function allNodes(e) { return [e].concat([].slice.call(e.querySelectorAll('*'))).slice(0, 40); }
+    // Logo SVG yang digambar lewat CSS (::before / ::after dengan data:image/svg+xml)
+    function hex2rgb(h) {
+        const n = parseInt(h, 16);
+        return 'rgb(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ')';
+    }
+    function pseudoParts(d) {
+        const out = [];
+        ['before', 'after'].forEach(function (name) {
+            const bi = getComputedStyle(d, '::' + name).backgroundImage;
+            const m = bi && bi.match(/^url\(["']?(data:image\/svg\+xml[\s\S]*?)["']?\)$/);
+            if (!m) return;
+            const cols = [];
+            m[1].replace(/(?:%23|#)([0-9a-fA-F]{6})\b/g, function (all, h) {
+                const k = h.toLowerCase();
+                if (cols.indexOf(k) < 0) cols.push(k);
+                return all;
+            });
+            if (cols.length) out.push({ name: name, inner: m[1], cols: cols, revealed: {} });
+        });
+        return out;
+    }
+    function psValue(sp) {
+        const txt = sp.inner.replace(/(%23|#)([0-9a-fA-F]{6})\b/g, function (all, pre, h) {
+            const k = h.toLowerCase();
+            if (sp.revealed[k]) return all;
+            const v = parseInt(k, 16);
+            const y = Math.round(.299 * (v >> 16) + .587 * ((v >> 8) & 255) + .114 * (v & 255));
+            const g = ('0' + y.toString(16)).slice(-2);
+            return pre + g + g + g;
+        }).replace(/"/g, '%22');
+        return 'url("' + txt + '")';
+    }
+    function psApply(d, sp) {
+        d.setAttribute('data-cb-ps-' + sp.name, '1');
+        d.style.setProperty('--cb-ps-' + sp.name, psValue(sp));
+    }
+    function svgParts(e) {
+        const out = [];
+        allNodes(e).forEach(function (d) {
+            const ds = getComputedStyle(d), props = [];
+            if (colored(ds.fill)) props.push({ n: 'fill', v: ds.fill });
+            if (colored(ds.stroke) && parseFloat(ds.strokeWidth) > 0) props.push({ n: 'stroke', v: ds.stroke });
+            if (props.length) out.push({ d: d, props: props, img: false });
+        });
+        return out;
+    }
+    // Teks gradasi (background-clip:text): ambil arah & daftar warna gradasinya
+    function gradText(ds) {
+        const clip = ds.webkitBackgroundClip || ds.backgroundClip;
+        const bi = ds.backgroundImage;
+        if (clip !== 'text' || bi.split('gradient(').length !== 2 || bi.indexOf('linear-gradient(') < 0) return null;
+        const m = bi.match(/linear-gradient\((.*)\)/);
+        if (!m) return null;
+        const args = []; let depth = 0, cur = '';
+        for (let i = 0; i < m[1].length; i++) {
+            const ch = m[1][i];
+            if (ch === '(') depth++;
+            if (ch === ')') depth--;
+            if (ch === ',' && depth === 0) { args.push(cur.trim()); cur = ''; } else cur += ch;
         }
-        add(cs.backgroundColor);
-        if (e.textContent.trim() || e.querySelector('input')) add(cs.color);
-        if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') add(cs.borderTopColor);
-        if (!out.length) add(cs.color);
+        args.push(cur.trim());
+        let prefix = '';
+        if (!/^(rgba?\(|#)/.test(args[0])) prefix = args.shift();
+        const cols = [];
+        args.forEach(function (a) { const c = a.match(/^rgba?\([^)]*\)/); if (c && cols.indexOf(c[0]) < 0) cols.push(c[0]); });
+        return cols.length >= 2 ? { prefix: prefix, cols: cols } : null;
+    }
+    // Tahap warna teks gradasi: abu-abu -> 1 warna terpilih = teks polos warna itu ->
+    // 2+ warna terpilih = gradasi dari warna-warna yang sudah dipilih
+    function gtApply(p) {
+        const g = p.g, d = p.d, shown = g.cols.filter(function (c) { return g.rev[c]; });
+        if (shown.length >= 2) {
+            d.style.setProperty('background-image', 'linear-gradient(' + (g.prefix ? g.prefix + ', ' : '') + shown.join(', ') + ')', 'important');
+            d.style.setProperty('-webkit-text-fill-color', 'transparent', 'important');
+        } else {
+            d.style.setProperty('background-image', 'none', 'important');
+            d.style.setProperty('-webkit-text-fill-color', shown.length ? shown[0] : toGray(g.cols[0]), 'important');
+        }
+    }
+    function htmlParts(e) {
+        const out = [];
+        allNodes(e).forEach(function (d) {
+            if (d.dataset && d.dataset.cb) return;          // span buatan efek ketik
+            const ds = getComputedStyle(d), props = [];
+            if (colored(ds.backgroundColor)) props.push({ n: 'background-color', v: ds.backgroundColor });
+            const gt = gradText(ds);
+            if ((hasText(d) || d.tagName === 'INPUT') && colored(ds.color)) props.push({ n: 'color', v: ds.color });
+            if (parseFloat(ds.borderTopWidth) > 0 && ds.borderTopStyle !== 'none' && colored(ds.borderTopColor))
+                props.push({ n: 'border-color', v: ds.borderTopColor });
+            const img = ds.backgroundImage !== 'none' && !gt;
+            const ps = pseudoParts(d);
+            const g = gt ? { prefix: gt.prefix, cols: gt.cols, rev: {} } : null;
+            if (props.length || img || ps.length || g) out.push({ d: d, props: props, img: img, ps: ps, g: g });
+        });
+        return out;
+    }
+    function toGray(c) {
+        const v = c.match(/[\d.]+/g).map(parseFloat), y = Math.round(.299 * v[0] + .587 * v[1] + .114 * v[2]);
+        return v.length > 3 ? 'rgba(' + y + ',' + y + ',' + y + ',' + v[3] + ')' : 'rgb(' + y + ',' + y + ',' + y + ')';
+    }
+    function gray(e) {
+        e._cbParts = e instanceof SVGElement ? svgParts(e) : htmlParts(e);
+        e._cbParts.forEach(function (p) {
+            (p.ps || []).forEach(function (sp) { psApply(p.d, sp); });
+            if (p.g) gtApply(p);
+            p.props.forEach(function (pr) { p.d.style.setProperty(pr.n, toGray(pr.v), 'important'); });
+            if (p.img) p.d.style.setProperty('background-image', 'none', 'important');   // gradasi muncul di akhir
+        });
+        picked.push(e);
+    }
+    function reveal(e, col) {
+        (e._cbParts || []).forEach(function (p) {
+            p.props.forEach(function (pr) { if (pr.v === col) p.d.style.removeProperty(pr.n); });
+            if (p.g && p.g.cols.indexOf(col) > -1) { p.g.rev[col] = 1; gtApply(p); }
+            (p.ps || []).forEach(function (sp) {
+                let hit = false;
+                sp.cols.forEach(function (k) { if (hex2rgb(k) === col) { sp.revealed[k] = 1; hit = true; } });
+                if (hit) psApply(p.d, sp);
+            });
+        });
+    }
+    function ungray(e) {
+        (e._cbParts || []).forEach(function (p) {
+            p.props.forEach(function (pr) { p.d.style.removeProperty(pr.n); });
+            if (p.img || p.g) p.d.style.removeProperty('background-image');
+            if (p.g) p.d.style.removeProperty('-webkit-text-fill-color');
+            (p.ps || []).forEach(function (sp) {
+                p.d.removeAttribute('data-cb-ps-' + sp.name);
+                p.d.style.removeProperty('--cb-ps-' + sp.name);
+            });
+        });
+        e._cbParts = null;
+    }
+    function clearGray() { picked.forEach(ungray); picked = []; }
+    // Semua warna asli elemen, urut: latar, tulisan, garis tepi, lalu bagian di dalamnya
+    function realColors(e) {
+        const parts = e._cbParts || (e instanceof SVGElement ? svgParts(e) : htmlParts(e)), out = [];
+        parts.forEach(function (p) {
+            p.props.forEach(function (pr) { if (out.indexOf(pr.v) < 0) out.push(pr.v); });
+            if (p.g) p.g.cols.forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); });
+            (p.ps || []).forEach(function (sp) {
+                sp.cols.forEach(function (k) { const v = hex2rgb(k); if (out.indexOf(v) < 0) out.push(v); });
+            });
+        });
+        if (!out.length) out.push(getComputedStyle(e).color);
         return out;
     }
     // Satu putaran palet: warna asli ke-ci disisipkan di satu slot acak
@@ -216,7 +398,7 @@
 
     // ---------- mulai ----------
     function start() {
-        if (reduce) return;
+        if (noAnim()) { keepPanel = false; return; }
         restoreText(); clearGray();
         clearTimeout(safety);
 
@@ -333,6 +515,7 @@
         } else if (c.ph === 'pick') {
             c.x = r.left + r.width * .5; c.y = r.top + 12;
             if (p >= 1) {
+                reveal(e, c.cols[c.ci]);   // bagian yang warnanya ini langsung muncul
                 c.ci++;
                 if (c.ci < c.cols.length) { setRound(c); c.t = 0; }   // warna berikutnya (mis. latar -> tulisan -> garis)
                 else { ungray(e); finishJob(c); }
@@ -434,7 +617,12 @@
     function loop(now) {
         const dt = Math.min((now - last) / 1000, .05);
         last = now; tnow = now;
-        cur.forEach(function (c) { upd(c, dt); });
+        if (level() === 'off') {            // diganti ke "tanpa animasi" saat efek berjalan
+            if (mode === 'erase') finishErase();
+            finishUI(); running = false; cx.clearRect(0, 0, W, H); return;
+        }
+        const spd = level() === 'fast' ? CFG.FAST_SPEED : 1;
+        cur.forEach(function (c) { upd(c, dt * spd); });
         if (mode === 'erase' && !queue.length && cur.every(function (c) { return c.ph === 'hold'; })) finishErase();
         if (!uiDone && !queue.length && cur.every(function (c) { return !c.vis; })) finishUI();
         draw();
@@ -457,17 +645,92 @@
         }).observe(panel, { attributes: true, attributeFilter: ['class'] });
     }
 
+    // ---------- pilihan di Settings > Cursor Animation ----------
+    // Mengisi <div id="cursor-settings"> (dibuat oleh settings-panel.js). Dicoba terus
+    // sampai elemennya ada, karena panel Settings dimuat setelah skrip ini.
+    function mountSettings() {
+        const OPTS = [
+            ['full', 'Animasi lengkap', 'Kursor membangun halaman dengan kecepatan normal.'],
+            ['fast', 'Animasi cepat', 'Sama, tapi jauh lebih singkat.'],
+            ['off',  'Tanpa animasi', 'Isi halaman langsung tampil.']
+        ];
+        // Gaya tombol ada di settings-panel.css (bagian "Cursor Animation")
+
+        function render(box) {
+            const na = box.parentNode && box.parentNode.querySelector('.cb-na');
+            if (na) na.remove();
+            box.className = 'cb-opts';
+            box.innerHTML = OPTS.map(function (o) {
+                return '<button type="button" class="cb-opt" data-v="' + o[0] + '">' + o[1] + '<small>' + o[2] + '</small></button>';
+            }).join('');
+            function paint() {
+                box.querySelectorAll('.cb-opt').forEach(function (b) { b.classList.toggle('active', b.dataset.v === level()); });
+            }
+            box.addEventListener('click', function (e) {
+                const b = e.target.closest('.cb-opt');
+                if (!b) return;
+                try { localStorage.setItem(CFG.SAVE_KEY, b.dataset.v); } catch (err) {}
+                paint();
+            });
+            paint();
+        }
+        function tryMount() {
+            let box = document.getElementById('cursor-settings');
+            if (box && box.dataset.cb) return true;
+            if (!box) {
+                // Belum ada tab-nya di settings-panel.js: buat sendiri di panel Settings
+                const menu = document.querySelector('.sp-menu'), content = document.querySelector('.sp-content');
+                if (!menu || !content) return false;
+                const tab = document.createElement('button');
+                tab.type = 'button'; tab.className = 'sp-tab'; tab.dataset.tab = 'cursor'; tab.textContent = 'Cursor Animation';
+                const sec = document.createElement('section');
+                sec.className = 'sp-section'; sec.dataset.tab = 'cursor';
+                sec.innerHTML = '<h2>Cursor Animation</h2><div id="cursor-settings"></div>';
+                menu.appendChild(tab); content.appendChild(sec);
+                tab.addEventListener('click', function () {
+                    document.querySelectorAll('.sp-tab').forEach(function (b) { b.classList.toggle('active', b === tab); });
+                    document.querySelectorAll('.sp-section').forEach(function (x) { x.classList.toggle('active', x === sec); });
+                    if (window.smTouch && window.smTouch.onTab) window.smTouch.onTab('cursor');
+                });
+                box = sec.querySelector('#cursor-settings');
+            }
+            box.dataset.cb = '1'; render(box);
+            return true;
+        }
+        if (tryMount()) return;
+        const mo = new MutationObserver(function () { if (tryMount()) mo.disconnect(); });
+        mo.observe(document.body, { childList: true, subtree: true });
+        setTimeout(function () { mo.disconnect(); }, 15000);
+    }
+
     // Bisa dipanggil manual dari JS lain: CursorBuild.play()
     window.CursorBuild = { play: start };
+
+    // Link pengganti tampilan: hapus isi dulu -> teruskan klik -> bangun tampilan baru
+    let passClick = false;
+    document.addEventListener('click', function (e) {
+        if (!CFG.SWITCH_TRIGGER || noAnim()) return;
+        const t = e.target.closest(CFG.SWITCH_TRIGGER);
+        if (!t || !panel.contains(t)) return;
+        if (passClick) { passClick = false; return; }          // klik lanjutan dari kita: biarkan lewat
+        if (mode === 'erase') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        e.preventDefault(); e.stopImmediatePropagation();
+        eraseThen(function () {
+            keepPanel = true; passClick = true; t.click();
+            queueMicrotask(function () { if (keepPanel) start(); });
+        });
+    }, true);
 
     // Bungkus BecomeBot.showSetup supaya selalu memakai transisi hapus -> bangun ulang.
     // (cursor-build.js harus dimuat SETELAH become_a_bot.js)
     (function hookLogin() {
-        const B = window.BecomeBot;
-        if (!B || !B.showSetup || B._cb) return;
-        const orig = B.showSetup;
+        if (!CFG.HOOK) return;
+        const path = CFG.HOOK.split('.'), fn = path.pop();
+        const B = path.reduce(function (o, k) { return o && o[k]; }, window);
+        if (!B || typeof B[fn] !== 'function' || B._cb) return;
+        const orig = B[fn];
         let busy = false;
-        B.showSetup = function () {
+        B[fn] = function () {
             if (busy) return;
             busy = true;
             eraseThen(function () { keepPanel = true; orig(); busy = false; });
@@ -477,7 +740,7 @@
             document.addEventListener('click', function (e) {
                 if (!e.target.closest(CFG.LOGIN_TRIGGER)) return;
                 e.stopImmediatePropagation(); e.preventDefault();
-                B.showSetup();
+                B[fn]();
             }, true);
         }
     })();

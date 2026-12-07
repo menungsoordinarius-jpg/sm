@@ -172,3 +172,38 @@
         white-space: nowrap;
     }
 }
+
+
+/* ==== cursor ====*/
+/* ===== Cursor Animation (pilihan animasi kursor; logikanya ada di cursor-build.js) ===== */
+.cb-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;                                   /* [UBAH] jarak antar pilihan */
+}
+
+.cb-opt {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;                         /* [UBAH] ukuran tombol pilihan */
+    border: 0;
+    border-radius: 16px;                        /* [UBAH] kebulatan sudut */
+    background: var(--hover, #282a2c);          /* [UBAH] warna pilihan yang tidak aktif */
+    color: var(--text, #e3e3e3);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cb-opt small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;                            /* [UBAH] ukuran tulisan keterangan */
+    opacity: 0.65;
+}
+
+.cb-opt.active {
+    background: var(--active-bg, #004a77);      /* [UBAH] warna pilihan yang aktif */
+    color: var(--active-text, #c2e7ff);
+}

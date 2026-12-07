@@ -12,22 +12,19 @@
 
     // Ganti ikon Profile di sidebar dengan foto
     function setSidebar(url) {
-        const a = document.querySelector('.sidebar a[href*="profile.html"]');
-        if (!a || !url) return;
+    const a = document.querySelector('.sidebar a[href*="profile.html"]');
+    if (!a || !url) return;
+    let img = a.querySelector('.side-avatar');
+    if (!img) {
         const ico = a.querySelector('.side-ico');
         if (ico) ico.style.display = 'none';
-        let img = a.querySelector('.side-avatar');
-        if (!img) {
-            img = document.createElement('img');
-            img.className = 'side-avatar';
-            img.alt = '';
-            a.insertBefore(img, a.firstChild);
-        }
-        img.src = url;
+        img = document.createElement('img');
+        img.className = 'side-ico side-avatar';
+        img.alt = '';
+        a.insertBefore(img, a.firstChild);
     }
-
-    // Tampilkan foto tersimpan dulu supaya tidak berkedip
-    setSidebar(localStorage.getItem('sm-avatar'));
+    img.src = url;
+}
 
     async function resize(file, size) {
         const bmp = await createImageBitmap(file);
@@ -45,7 +42,7 @@
             loginGoogle: () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }),
             loginEmail: (e, p) => sb.auth.signInWithPassword({ email: e, password: p }),
             signup: (e, p) => sb.auth.signUp({ email: e, password: p }),
-            logout: async () => { await sb.auth.signOut(); localStorage.removeItem('sm-avatar'); location.reload(); },
+            logout: async () => { await sb.auth.signOut(); localStorage.removeItem('sm_user'); location.reload(); },
             async uploadAvatar(file) {
                 const blob = await resize(file, 256);
                 const path = api.user.id + '/avatar.jpg';
@@ -59,9 +56,15 @@
         };
 
         function apply() {
-            const url = api.user && avatarOf(api.user);
-            if (url) { localStorage.setItem('sm-avatar', url); setSidebar(url); }
-        }
+    const u = api.user;
+    if (u) {
+        // sidebar (script.js) membaca data ini saat halaman dibuka
+        localStorage.setItem('sm_user', JSON.stringify({ name: nameOf(u), avatar: avatarOf(u) }));
+        setSidebar(avatarOf(u));
+    } else {
+        localStorage.removeItem('sm_user');
+    }
+}
 
         sb.auth.getSession().then(({ data }) => {
             api.user = data.session ? data.session.user : null;

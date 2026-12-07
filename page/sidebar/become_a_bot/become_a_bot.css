@@ -436,7 +436,9 @@
     overflow: hidden;
 }
 .phone-field:focus-within { border-color: rgba(255, 255, 255, .4); }
-.phone-field.error { border-color: #ea4335; }     /* [UBAH] warna garis saat nomor salah */
+.phone-field.error { 
+    border-color: #ea4335; 
+}     /* [UBAH] warna garis saat nomor salah */
 .phone-field .prefix {
     padding: 0 10px 0 14px;
     font-size: 15px;

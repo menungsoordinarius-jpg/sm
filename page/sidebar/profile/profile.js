@@ -20,10 +20,6 @@ const avatar = document.getElementById('avatar');
     catch (e) { alert('Gagal upload: ' + e.message); }
   };
 
-  // 2. Foto demo
-  document.getElementById('demo').onclick = () =>
-    setAvatar('https://i.pravatar.cc/300?img=5');
-
   // 3. Dari login: panggil setelah login berhasil
   // contoh Google/Firebase: setAvatar(user.photoURL);
   // contoh Supabase: setAvatar(user.user_metadata.avatar_url);

@@ -10,6 +10,16 @@
 
     const root = document.body.dataset.root || '';
     const current = document.body.dataset.page || 'home';
+    
+        // PWA: manifest + service worker
+    const mf = document.createElement('link');
+    mf.rel = 'manifest';
+    mf.href = root + 'manifest.webmanifest';
+    document.head.appendChild(mf);
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register(root + 'sw.js');
+    }
 
     // ===== Matikan zoom di semua halaman =====
     let vp = document.querySelector('meta[name="viewport"]');
@@ -147,7 +157,7 @@
 const ico = (d) => '<svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
 // Satu-satunya tempat yang perlu disambungkan ke login asli
-const DEMO = true;
+const DEMO = false;
 function getUser() {
     // Mode demo: buka halaman dengan ?demo=1 (nyala) atau ?demo=0 (mati)
     const q = new URLSearchParams(location.search).get('demo');
@@ -330,5 +340,6 @@ window.matchMedia('(orientation: portrait)').addEventListener('change', function
     loadJs('page/sidebar/settings/touch-effect.js');
     loadJs('auth.js');
     loadJs('style/offline.js');
+    loadJs('style/cursor-build.js');
 
 })();

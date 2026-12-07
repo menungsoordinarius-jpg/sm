@@ -8,7 +8,8 @@
   const TABS = [
     { id: 'general',    label: 'General',    html: '<h2>General</h2><p>Isi pengaturan General.</p>' },
     { id: 's', label: 'Appearance', html: '<h2>Appearance</h2><p>Isi pengaturan Appearance.</p>' },
-{ id: 'touch',      label: 'Touch Effect', html: '<h2>Touch Effect</h2><div id="touch-settings"></div>' }
+{ id: 'touch',  label: 'Touch Effect', html: '<h2>Touch Effect</h2><div id="touch-settings"></div>' },
+{ id: 'cursor', label: 'Cursor Animation', html: '<h2>Cursor Animation</h2><p class="cb-na">Pengaturan ini aktif di halaman yang memakai efek kursor.</p><div id="cursor-settings"></div>' }
   ];
 
   // ===== Bangun panel =====
