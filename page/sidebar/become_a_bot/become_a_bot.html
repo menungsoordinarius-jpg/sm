@@ -68,7 +68,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                     <div class="reg-step" data-step="2" hidden>
                         <img id="regAvatar" class="reg-avatar" alt="Foto profil">
                         <input id="regFile" type="file" accept="image/*" hidden>
-                        <input id="regUsername" class="auth-input" placeholder="Username">
+                        <input id="regUsername" class="auth-input" placeholder="Username (kosongkan = otomatis dari email)">
                         <input id="regFullname" class="auth-input" placeholder="Nama panjang">
                     </div>
                     
@@ -268,12 +268,19 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                 }
             },
             // Langkah 2: simpan foto, username, dan nama panjang
+            // Langkah 2: simpan foto, username, dan nama panjang
             2: async () => {
-                const username = $('regUsername').value.trim(), full = $('regFullname').value.trim();
-                if (!username || !full) return msg('Isi nama dan nama panjang.');
-                if (avatarFile) await A.uploadAvatar(avatarFile);
-                const r = await A.sb.auth.updateUser({ data: { username: username, full_name: full } });
-                if (r.error) return msg(r.error.message);
+                let username = $('regUsername').value.trim().toLowerCase();
+                const full = $('regFullname').value.trim();
+                if (!full) return msg('Isi nama panjang.');
+                if (!username) username = await A.makeUsername(A.user.email);
+                if (!/^[a-z0-9_]{3,20}$/.test(username)) return msg('Username 3-20 karakter: huruf kecil, angka, atau _');
+                if (!(await A.usernameFree(username))) return msg('Username sudah dipakai.');
+                let url = null;
+                if (avatarFile) url = await A.uploadAvatar(avatarFile);
+                const r = await A.saveProfile({ username: username, full_name: full, avatar_url: url });
+                if (r.error) return msg(r.error.code === '23505' ? 'Username sudah dipakai.' : r.error.message);
+                await A.sb.auth.updateUser({ data: { username: username, full_name: full } });
                 goStep(3);
             }
         };
