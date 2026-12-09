@@ -189,7 +189,7 @@ $('loginBtn').disabled = true;                          // terkunci sejak awal
 $('loginBtn').onclick = () => { if (tsOk) A.loginGoogle(); };   // dobel pengaman
 function whenTs(cb) { window.turnstile ? cb() : setTimeout(() => whenTs(cb), 200); }
 whenTs(() => turnstile.render('#tsLogin', {
-    sitekey: 0x4AAAAAAGnW7sOYvQq0Cc9P,
+    sitekey: TS_SITEKEY,
     theme: 'dark',
     size: 'normal',            // [UBAH] 'normal' | 'flexible' (selebar panel) | 'compact' (kotak kecil)
     callback: () => { tsOk = true; $('loginBtn').disabled = false; },
