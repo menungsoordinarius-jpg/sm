@@ -194,7 +194,6 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         }));
 
         // ===== LOGIN [JAGA] =====
-        $('loginBtn').onclick = () => A.loginGoogle();
         $('emailLogin').onclick = async () => {
             const r = await A.loginEmail($('authEmail').value, $('authPass').value);
             $('authMsg').textContent = r.error ? r.error.message : '';

@@ -185,7 +185,7 @@
     justify-content: center;
     min-height: 65px;
     margin-top: 14px;
-    transform: scale(.92);       /* [UBAH] widget Cloudflare lebarnya 300px */
+    transform: scale(.65);       /* [UBAH] widget Cloudflare lebarnya 300px */
 }
 #loginBtn:disabled { opacity: .5; }
 
