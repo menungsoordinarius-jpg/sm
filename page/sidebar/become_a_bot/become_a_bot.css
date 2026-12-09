@@ -179,6 +179,16 @@
     text-align: center;
 }
 
+/* wadah Turnstile; diperkecil sedikit supaya muat di panel 340px */
+.ts-box {
+    display: flex;
+    justify-content: center;
+    min-height: 65px;
+    margin-top: 14px;
+    transform: scale(.92);       /* [UBAH] widget Cloudflare lebarnya 300px */
+}
+#loginBtn:disabled { opacity: .5; }
+
 /* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) */
 .btn-google {
     align-self: center;
@@ -218,6 +228,7 @@
     text-wrap: balance;        /* baris dibagi seimbang */
     padding: 0 20px;
     font-size: 10px;           /* [UBAH] ukuran tulisan */
+    text-shadow: 0 1px 9px rgba(0, 0, 0, 0.45);
 }
 .privacy-note a {
     color: #4da3ff;            /* [UBAH] warna Privacy / Policy */

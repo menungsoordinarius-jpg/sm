@@ -41,6 +41,9 @@
 You need a Google account to use your WhatsApp account as a bot. This account is used to store your bot's data, statistics, and settings, so everything is safe and remains there when you use it. 
             </p>
             </div>
+            
+            <div class="ts-box" id="tsLogin"></div>
+            
             <button class="btn-google" id="loginBtn">Login with Google</button>
             <div class="privacy-note">Belum punya akun? <a href="#" class="switch-link to-register" id="regis">Daftar</a></div>
             <div class="privacy-note">Dengan masuk, kamu menyetujui telah <br>
@@ -149,7 +152,9 @@ You need a Google account to use your WhatsApp account as a bot. This account is
             <div class="privacy-note" id="setupNote"></div>
         </div>
     </div>
-
+    
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    
     <!-- Library QR (dipakai di mode Scan QR) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="become_a_bot.js"></script>
@@ -176,6 +181,17 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         }
         go();
         window.addEventListener('smauth-change', go);
+        
+        // ===== TURNSTILE (gerbang tombol Google) =====
+        const TS_SITEKEY = 'ISI_SITEKEY_CLOUDFLARE';
+        function whenTs(cb) { window.turnstile ? cb() : setTimeout(() => whenTs(cb), 200); }
+        whenTs(() => turnstile.render('#tsLogin', {
+             sitekey: TS_SITEKEY,
+             theme: 'dark',                                           // [DEKORASI] 'dark' / 'light' / 'auto'
+             callback: () => { $('loginBtn').disabled = false; },     // terverifikasi
+             'expired-callback': () => { $('loginBtn').disabled = true; },
+             'error-callback': () => { $('loginBtn').disabled = true; }
+        }));
 
         // ===== LOGIN [JAGA] =====
         $('loginBtn').onclick = () => A.loginGoogle();

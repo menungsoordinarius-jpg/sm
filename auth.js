@@ -40,8 +40,8 @@
         const api = {
             sb, user: null, avatarOf, nameOf,
             loginGoogle: () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }),
-            loginEmail: (e, p) => sb.auth.signInWithPassword({ email: e, password: p }),
-            signup: (e, p) => sb.auth.signUp({ email: e, password: p }),
+            loginEmail: (e, p, t) => sb.auth.signInWithPassword({ email: e, password: p, options: { captchaToken: t } }),
+    signup: (e, p, t) => sb.auth.signUp({ email: e, password: p, options: { captchaToken: t } }),
             logout: async () => { await sb.auth.signOut(); localStorage.removeItem('sm_user'); location.reload(); },
             async uploadAvatar(file) {
                 const blob = await resize(file, 256);
