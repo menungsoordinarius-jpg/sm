@@ -18,7 +18,7 @@
         // Elemen yang sedang tersembunyi ([hidden]) otomatis dilewati.
         UNITS: '.bot-svg, .setup-icon, .panel-text, p, .seg, .phone-field, .hint, ' +
                '.code-boxes, .qr-box, .done-badge, .done-number, .btn-google, .privacy-note, ' +
-               '.steps > *, .reg-top, .auth-input',
+               '.steps > *, .reg-top, .auth-input, ts-box',
 
         // Mode animasi bawaan (pengguna bisa mengubahnya di Settings > Cursor Animation,
         // pilihan pengguna disimpan di perangkatnya dan menang atas nilai ini):

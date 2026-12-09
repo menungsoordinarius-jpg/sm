@@ -181,17 +181,22 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         }
         go();
         window.addEventListener('smauth-change', go);
-        
-        // ===== TURNSTILE (gerbang tombol Google) =====
-        const TS_SITEKEY = '0x4AAAAAAGnW7sOYvQq0Cc9P';
-        function whenTs(cb) { window.turnstile ? cb() : setTimeout(() => whenTs(cb), 200); }
-        whenTs(() => turnstile.render('#tsLogin', {
-             sitekey: TS_SITEKEY,
-             theme: 'dark',                                           // [DEKORASI] 'dark' / 'light' / 'auto'
-             callback: () => { $('loginBtn').disabled = false; },     // terverifikasi
-             'expired-callback': () => { $('loginBtn').disabled = true; },
-             'error-callback': () => { $('loginBtn').disabled = true; }
-        }));
+
+// ===== TURNSTILE (gerbang tombol Google) =====
+const TS_SITEKEY = '0x4AAAAAAGnW7sOYvQq0Cc9P';
+let tsOk = false;
+$('loginBtn').disabled = true;                          // terkunci sejak awal
+$('loginBtn').onclick = () => { if (tsOk) A.loginGoogle(); };   // dobel pengaman
+function whenTs(cb) { window.turnstile ? cb() : setTimeout(() => whenTs(cb), 200); }
+whenTs(() => turnstile.render('#tsLogin', {
+    sitekey: 0x4AAAAAAGnW7sOYvQq0Cc9P,
+    theme: 'dark',
+    size: 'normal',            // [UBAH] 'normal' | 'flexible' (selebar panel) | 'compact' (kotak kecil)
+    callback: () => { tsOk = true; $('loginBtn').disabled = false; },
+    'expired-callback': () => { tsOk = false; $('loginBtn').disabled = true; },
+    'error-callback': () => { tsOk = false; $('loginBtn').disabled = true; }
+}));
+
 
         // ===== LOGIN [JAGA] =====
         $('emailLogin').onclick = async () => {
