@@ -183,7 +183,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         window.addEventListener('smauth-change', go);
         
         // ===== TURNSTILE (gerbang tombol Google) =====
-        const TS_SITEKEY = 'ISI_SITEKEY_CLOUDFLARE';
+        const TS_SITEKEY = '0x4AAAAAAGnW7sOYvQq0Cc9P';
         function whenTs(cb) { window.turnstile ? cb() : setTimeout(() => whenTs(cb), 200); }
         whenTs(() => turnstile.render('#tsLogin', {
              sitekey: TS_SITEKEY,
