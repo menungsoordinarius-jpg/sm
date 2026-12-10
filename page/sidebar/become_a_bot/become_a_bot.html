@@ -26,6 +26,7 @@
 
     <div class="content center">
         <div class="glass" id="glassCard">
+        <div class="glass-blur"></div>
         <!-- ===== TAMPILAN 1: DEPAN (Login with Google + link Daftar) ===== -->
         <div class="view" id="loginView">
         <div class="panel-top">
@@ -41,10 +42,34 @@
 You need a Google account to use your WhatsApp account as a bot. This account is used to store your bot's data, statistics, and settings, so everything is safe and remains there when you use it. 
             </p>
             </div>
-            
-            <div class="ts-box" id="tsLogin"></div>
+        
+            <div class="sm-stack">
+                <div class="sm-loader">
+                    <svg viewBox="-82 -68 482 292">
+                        <defs>
+                            <pattern id="sm-hatch" width="4" height="4" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                                <line x1="0" y1="0" x2="0" y2="4" stroke="#fff" stroke-opacity="0.5" stroke-width="1.2" />
+                            </pattern>
+                            <path id="sm-logo" d="M86 99.2 L185 97.6 C210.5 96.4 224.5 87.2 236.2 58.2 C237.3 55.6 241.6 56.2 241 59.2 C236.4 83.5 241.2 95.8 258.5 97.6 L285.5 98.8 C287.8 99 287.8 102.4 285.5 102.6 L255 104.2 C235.8 105.4 224.2 115.6 213.8 139.2 C212.5 141.9 208.2 141 209 138 C214.2 116.8 208.6 105.2 187.5 104 L86 102.4 C83.8 102.3 83.8 99.3 86 99.2 Z" />
+                            <mask id="sm-mask" maskUnits="userSpaceOnUse" x="-82" y="-68" width="482" height="292">
+                                <rect x="-82" y="-68" width="482" height="292" fill="white" />
+                                <use href="#sm-logo" fill="black" stroke="black" stroke-width="1.5" />
+                            </mask>
+                        </defs>
+<g id="sm-radar" mask="url(#sm-mask)" fill="none" stroke="#fff" stroke-linecap="round"></g>
+                        <use href="#sm-logo" fill="url(#sm-hatch)" stroke="#fff" stroke-opacity="0.5" stroke-width="1.5" />
+                        <g mask="url(#sm-mask)">
+    <line class="sm-guide" x1="-80" y1="100.8" x2="396" y2="100.8" />
+    <line class="sm-guide" x1="280.5" y1="-65.5" x2="183.6" y2="220.2" />
+    <g id="sm-radar" fill="none" stroke="#fff" stroke-linecap="round"></g>
+</g>
+                    </svg>
+                </div>
+                <div class="ts-box" id="tsLogin"></div>
+            </div>
             
             <button class="btn-google" id="loginBtn">Login with Google</button>
+            
             <div class="privacy-note">Belum punya akun? <a href="#" class="switch-link to-register" id="regis">Daftar</a></div>
             <div class="privacy-note">Dengan masuk, kamu menyetujui telah <br>
                 <a href="privacy-policy.html">Privacy</a> dan <a href="privacy-policy.html">Policy</a> kami.
@@ -181,6 +206,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         }
         go();
         window.addEventListener('smauth-change', go);
+        
 
 // ===== TURNSTILE (gerbang tombol Google) =====
 const TS_SITEKEY = '0x4AAAAAAGnW7sOYvQq0Cc9P';
@@ -206,7 +232,10 @@ whenTs(() => turnstile.render('#tsLogin', {
 
         // ===== PINDAH TAMPILAN [JAGA] =====
         function show(v) {
-            [loginView, regView, emailView].forEach((x) => { x.hidden = x !== v; });
+             BecomeBot.morph(() => {
+                 [loginView, regView, emailView].forEach((x) => { x.hidden = x !== v; });
+                 v.classList.add('pudar');
+             }, true);
         }
         // "Daftar" (di tampilan depan atau tampilan masuk) -> UI daftar
         document.querySelectorAll('.to-register').forEach((a) => {
@@ -217,6 +246,8 @@ whenTs(() => turnstile.render('#tsLogin', {
                 goStep(1);
             };
         });
+        goStep(1);
+        show(regView);
         // "Masuk" (di bawah UI daftar) -> form Gmail + password
         $('toLogin').onclick = (e) => {
             e.preventDefault();

@@ -32,7 +32,7 @@
     //   bezel  = lebar tepi yang melengkung (px)
     //   blur   = kekaburan latar (px)
     //   disp   = pemisahan warna RGB di tepi
-    const CFG = { scale: 240, bezel: 35, blur: 5, disp: 0.3 };
+    const CFG = { scale: 240, bezel: 40, blur: 5, disp: 0.1 };
 
 
     // =================================================================
@@ -63,7 +63,7 @@
                 const sx = px < 0 ? -1 : 1, sy = py < 0 ? -1 : 1;
                 const nx = len > 0 ? ox / len * sx : (qx > qy ? sx : 0);
                 const ny = len > 0 ? oy / len * sy : (qx > qy ? 0 : sy);
-                dx = -nx * m; dy = -ny * m * 0.6;
+                dx = -nx * m; dy = -ny * m * 0.9;
             }
             const k = (j * w + i) * 4;
             d[k] = 128 + dx * 127; d[k + 1] = 128 + dy * 127; d[k + 2] = 128; d[k + 3] = 255;
@@ -89,7 +89,8 @@
         el._svg = document.body.lastElementChild;
 
         const f = `blur(${CFG.blur}px) url(#${id}) saturate(1.4)`;   // [UBAH] saturate(1.4) = warna lebih pekat
-        el.style.backdropFilter = el.style.webkitBackdropFilter = f;
+        const kaca = el.querySelector('.glass-blur');
+kaca.style.backdropFilter = kaca.style.webkitBackdropFilter = f;
     }
 
     // Bangun ulang efek setiap ukuran panel berubah
@@ -132,7 +133,41 @@
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    
+    // ===== gaya di bawahTURNSTILE =====
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const radar = document.getElementById("sm-radar");
+  const KERAPATAN = 70;   // makin kecil = jarak makin jauh
+  const TEBAL = 1;        // makin besar = makin tebal
+  const gaya = [[1.5, .3], [2.2, .5], [3, .7]];   // [tebal, opacity]
 
+  [[47.3,128.1,48.2], [78.4,71.4,34], [169.1,68.9,75], [253.5,118,62.5]]
+  .forEach(([cx, cy, r]) => {
+    const group = document.createElementNS(NS, "g");
+    group.style.transformOrigin = `${cx}px ${cy}px`;
+
+    const d = ["", "", ""];
+    const total = Math.round(KERAPATAN * r / 70);
+    for (let i = 0; i < total; i++) {
+      const a = (i / total) * Math.PI * 2;
+      const len = Math.random() < 0.15 ? Math.random() * 5 + 3 : Math.random() * 1.5 + 0.5;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      const dx = -Math.sin(a) * len / 2, dy = Math.cos(a) * len / 2;
+      d[Math.floor(Math.random() * 3)] +=
+        `M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)}L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
+    }
+
+    gaya.forEach(([w, o], i) => {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d[i]);
+      path.setAttribute("stroke-width", w * TEBAL);
+      path.setAttribute("stroke-opacity", o);
+      group.appendChild(path);
+    });
+    radar.appendChild(group);
+  });
+})();
     // ----- 2c. Glow berwarna di sekeliling kotak QR -----
     // dur = lama animasi (ms). Mengembalikan Promise yang selesai saat glow habis.
     function qrGlow(box, dur = 2400) {
@@ -176,12 +211,12 @@
 
     // ----- 2d. Animasi tinggi panel saat isinya berganti -----
     // change() = fungsi yang mengubah isi panel; tinggi panel bergeser halus.
-    function morph(change) {
+    function morph(change, bebas) {
         var h0 = glass.offsetHeight;
         change();
         var h1 = glass.offsetHeight;
         if (h0 === h1) return;
-        glass.style.overflow = 'hidden';
+        if (!bebas) glass.style.overflow = 'hidden';
         glass.style.height = h0 + 'px';
         glass.offsetHeight; // paksa browser membaca tinggi awal
         glass.style.transition = 'height .45s cubic-bezier(.4,0,.2,1)';   // [UBAH] .45s = kecepatan
@@ -386,7 +421,7 @@
         $('doneNumber').textContent = number ? '+' + String(number).replace(/\D/g, '') : '';
         render();
     }
-    window.BecomeBot = { showSetup: showSetup, onConnected: onConnected };
+    window.BecomeBot = { showSetup: showSetup, onConnected: onConnected, morph: morph };
 
     // ----- 3g. EVENT (sentuhan / ketikan pengguna) [JAGA] -----
     // Pilih Pairing Code / Scan QR

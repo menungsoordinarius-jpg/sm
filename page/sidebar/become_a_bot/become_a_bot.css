@@ -108,12 +108,19 @@
 
     /* [UBAH] warna latar & blur kaca */
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.99) 0%, rgba(0, 0, 0, 0) 100%);
-    -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
+    isolation: isolate;
 
     animation: spin 4s linear infinite;   /* [UBAH] 4s = kecepatan putar outline + aura */
 }
-
+.glass-blur {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+}
 /* OUTLINE: gradien dipotong jadi cincin tipis [JAGA] */
 .glass::before {
     content: "";
@@ -157,6 +164,9 @@
     .glass { animation: none; }
 }
 
+/* animasi saat panel membesar/mengecil */
+.view.pudar > * { animation: pudar .45s ease backwards; }
+@keyframes pudar { from { opacity: 0; } }
 
 /* =====================================================================
    3. TULISAN & TOMBOL UMUM (dipakai semua tampilan)
@@ -188,6 +198,75 @@
     transform: scale(.65);       /* [UBAH] widget Cloudflare lebarnya 300px */
 }
 #loginBtn:disabled { opacity: .5; }
+
+/* cloundflare loading...*/
+.sm-loader {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    container-type: inline-size;
+    background: transparent;
+}
+.sm-loader svg {
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(100% - 40px);
+}
+.sm-guide {
+    stroke: #fff;
+    stroke-opacity: .5;
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 4;
+    vector-effect: non-scaling-stroke;
+}
+.sm-text {
+  color: #999;
+  font: 500 clamp(12px, 4cqw, 22px) system-ui, sans-serif;
+  margin-top: 12px;
+}
+.sm-stack {
+    display: grid;
+}
+.sm-stack > .sm-loader,
+.sm-stack > #tsLogin {
+    grid-area: 1 / 1;          /* menempati tempat yang sama */
+}
+.sm-stack > #tsLogin {
+    position: relative;
+    z-index: 10;               /* lapisan paling depan */
+    align-self: center;
+    justify-self: center;
+    margin: 0;
+}
+/* tinggi mengikuti gambar, jadi tombol lebih dekat */
+.sm-stack > .sm-loader {
+    height: auto;
+    min-height: 0;
+}
+
+.sm-loader svg {
+    height: auto;
+    max-height: none;
+    transform: scale(1.2);   /* besar lingkaran dan gambar */
+    margin: 0;               /* jarak atas-bawah, boleh negatif */
+}
+#sm-radar > g {
+    animation: sm-putar 35s steps(700) infinite;   /* 20 gerakan per detik */
+}
+@keyframes sm-putar {
+    to { transform: rotate(360deg); }
+}
+.sm-stack {
+    display: grid;
+    width: 100%;
+}
+.sm-stack > #tsLogin {
+    transform: translateY(20px) scale(.65);   /* 20px = jarak turun */
+}
 
 /* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) */
 .btn-google {
@@ -221,7 +300,10 @@
     color: #fff;
     font-size: 15px;
 }
-
+.auth-input {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+}
 /* Tulisan kecil di bawah tombol (Daftar / Masuk / Privacy Policy) */
 .privacy-note {
     text-align: center;
