@@ -168,6 +168,69 @@ kaca.style.backdropFilter = kaca.style.webkitBackdropFilter = f;
     radar.appendChild(group);
   });
 })();
+    // ----- tombol outline -----
+    const btn = document.getElementById('loginBtn');
+const wrap = btn.closest('.btn-adaptive-wrap');
+
+function syncDisabledOutline() {
+  wrap.classList.toggle('is-disabled', btn.disabled);
+}
+
+syncDisabledOutline();
+
+function syncDisabledBorderColor(btn, bgSource) {
+  if (!btn || !bgSource) return;
+
+  if (!btn.disabled) {
+    btn.style.borderColor = '';
+    return;
+  }
+
+  const bRect = btn.getBoundingClientRect();
+  const sRect = bgSource.getBoundingClientRect();
+  if (!bRect.width || !bRect.height || !sRect.width || !sRect.height) return;
+
+  // Hitung koordinat area tombol relatif terhadap elemen latar belakang
+  const natW = bgSource.naturalWidth || bgSource.width || sRect.width;
+  const natH = bgSource.naturalHeight || bgSource.height || sRect.height;
+
+  const sx = Math.max(0, Math.min(natW - 1, ((bRect.left - sRect.left) / sRect.width) * natW));
+  const sy = Math.max(0, Math.min(natH - 1, ((bRect.top - sRect.top) / sRect.height) * natH));
+  const sw = Math.max(1, Math.min(natW - sx, (bRect.width / sRect.width) * natW));
+  const sh = Math.max(1, Math.min(natH - sy, (bRect.height / sRect.height) * natH));
+
+  const sampleCvs = document.createElement('canvas');
+  sampleCvs.width = 16;
+  sampleCvs.height = 8;
+  const ctx = sampleCvs.getContext('2d');
+
+  try {
+    ctx.drawImage(bgSource, sx, sy, sw, sh, 0, 0, sampleCvs.width, sampleCvs.height);
+    const data = ctx.getImageData(0, 0, sampleCvs.width, sampleCvs.height).data;
+
+    let r = 0, g = 0, b = 0, count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      // Abaikan piksel transparan jika ada
+      if (data[i + 3] === 0) continue;
+      r += data[i];
+      g += data[i + 1];
+      b += data[i + 2];
+      count++;
+    }
+
+    if (count > 0) {
+      const avgR = Math.round(r / count);
+      const avgG = Math.round(g / count);
+      const avgB = Math.round(b / count);
+      btn.style.borderColor = `rgb(${avgR}, ${avgG}, ${avgB})`;
+    }
+  } catch (err) {
+    // Jika gambar berasal dari domain lain tanpa izin CORS, gunakan warna cadangan
+    btn.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+  }
+}
+
+    
     // ----- 2c. Glow berwarna di sekeliling kotak QR -----
     // dur = lama animasi (ms). Mengembalikan Promise yang selesai saat glow habis.
     function qrGlow(box, dur = 2400) {

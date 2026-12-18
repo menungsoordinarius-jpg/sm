@@ -11,16 +11,26 @@
 <body data-page="profile" data-root="../../../">
 
     <!-- Navbar dan sidebar dibuat otomatis oleh script.js -->
+<div class="content">
 
-    <div class="content">
-        
-<div class="profile">
-  <img id="avatar" class="avatar" alt="Foto profil">
-  <div class="info">
-    <div id="name" class="name">User 1</div>
-    <div id="username" class="username">@user1</div>
+
+  <div class="profile">
+    <img id="avatar" class="avatar" alt="Foto profil">
+    <div class="info">
+      <div id="name" class="name">User 1</div>
+      <div id="username" class="username">@user1</div>
+      <a class="link" href="#">
+        <span class="sub">see community</span>
+      </a>
+    </div>
   </div>
+
+  <input id="file" type="file" accept="image/*" hidden>
+  <input id="banner-file" type="file" accept="image/*" hidden>
+  <button id="logout">Keluar</button>
 </div>
+
+
 
 <input id="file" type="file" accept="image/*" hidden>
 <button id="logout">Keluar</button>

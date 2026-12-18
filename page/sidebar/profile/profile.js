@@ -58,3 +58,5 @@ if (window.SMAuth) syncUser();
 window.addEventListener('smauth-ready', syncUser);
 window.addEventListener('smauth-change', syncUser);
 document.getElementById('logout').onclick = () => window.SMAuth && SMAuth.logout();
+
+

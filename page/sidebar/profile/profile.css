@@ -1,3 +1,4 @@
+
 /* CSS khusus halaman profile */
   .avatar {
     width: 120px; height: 120px;
@@ -9,5 +10,13 @@
   }
   .profile { display: flex; align-items: center; gap: 12px; }
 .info { display: flex; flex-direction: column; }
-.name { font-weight: 600; font-size: 16px; }
+.name { font-weight: 600; font-size: 20px; }
 .username { font-size: 13px; opacity: .6; }
+.link {
+  margin-top: 20px;
+  border-bottom: 1px solid #ffff;
+}
+.sub {
+  text-decoration: none;
+  line-height: 1.3;
+}

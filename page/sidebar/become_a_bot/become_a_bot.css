@@ -197,7 +197,6 @@
     margin-top: 14px;
     transform: scale(.65);       /* [UBAH] widget Cloudflare lebarnya 300px */
 }
-#loginBtn:disabled { opacity: .5; }
 
 /* cloundflare loading...*/
 .sm-loader {
@@ -269,6 +268,7 @@
 }
 
 /* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) */
+/* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) — dipertahankan */
 .btn-google {
     align-self: center;
     margin-top: auto;          /* [JAGA] mendorong tombol ke dasar panel */
@@ -279,15 +279,28 @@
     padding: 12px;
     background: #fff;          /* [UBAH] warna tombol */
     color: #222;               /* [UBAH] warna tulisan tombol */
-    border: none;
+    border: 1.5px solid transparent; /* siapkan slot border agar outline terlihat saat disabled */
     border-radius: 50px;       /* [UBAH] kebulatan tombol */
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
 }
+
 .btn-google:active {
     background: #e8e8e8;       /* warna saat ditekan */
 }
+
+#loginBtn:disabled {
+    background: rgba(20, 24, 34, 0.35);
+    -webkit-backdrop-filter: blur(20px); /* ubah ke 2px jika ingin menguji blur rendah */
+            backdrop-filter: blur(20px);
+    color: rgba(255, 255, 255, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.35); /* warna awal sebelum dihitung JS */
+    border-radius: 50px;
+    outline: none;
+    cursor: not-allowed;
+}
+
 
 /* Kolom isian (email, password, username, dll.) */
 .auth-input {
@@ -299,8 +312,6 @@
     background: rgba(255,255,255,.08);       /* [UBAH] warna isi kolom */
     color: #fff;
     font-size: 15px;
-}
-.auth-input {
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
 }
@@ -310,10 +321,10 @@
     text-wrap: balance;        /* baris dibagi seimbang */
     padding: 0 20px;
     font-size: 10px;           /* [UBAH] ukuran tulisan */
-    text-shadow: 0 1px 9px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 9px rgba(0, 0, 0, 0.50);
 }
 .privacy-note a {
-    color: #4da3ff;            /* [UBAH] warna Privacy / Policy */
+    color: #4d9bff;            /* [UBAH] warna Privacy / Policy */
     text-decoration: none;
 }
 .privacy-note a:active { text-decoration: underline; }
