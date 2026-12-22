@@ -228,9 +228,8 @@
     radar.appendChild(group);
   });
 })();
-    // ----- tombol outline -----
 
-syncDisabledOutline();
+    // ----- tombol outline -----
 
 function syncDisabledBorderColor(btn, bgSource) {
   if (!btn || !bgSource) return;
