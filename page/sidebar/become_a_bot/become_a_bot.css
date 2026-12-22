@@ -267,7 +267,13 @@
     transform: translateY(20px) scale(.65);   /* 20px = jarak turun */
 }
 
-/* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) */
+.ts-mini {
+    display: flex;
+    justify-content: center;
+    min-height: 65px;
+    margin-top: 10px;
+    transform: scale(.9);
+}
 /* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) — dipertahankan */
 .btn-google {
     align-self: center;

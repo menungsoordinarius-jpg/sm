@@ -229,12 +229,6 @@
   });
 })();
     // ----- tombol outline -----
-    const btn = document.getElementById('loginBtn');
-const wrap = btn.closest('.btn-adaptive-wrap');
-
-function syncDisabledOutline() {
-  wrap.classList.toggle('is-disabled', btn.disabled);
-}
 
 syncDisabledOutline();
 

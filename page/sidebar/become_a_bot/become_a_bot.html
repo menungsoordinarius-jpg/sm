@@ -92,6 +92,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                         <input id="regEmail" class="auth-input" type="email" placeholder="Gmail">
                         <input id="regPass" class="auth-input" type="password" placeholder="Password (min. 6 karakter)">
                         <input id="regCode" class="auth-input" inputmode="numeric" placeholder="Kode dari email" hidden>
+                        <div class="ts-mini" id="tsReg"></div>
                     </div>
                     
                     <!-- ② Foto, username, nama panjang -->
@@ -121,6 +122,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                 <div class="reg-body">
                     <input id="authEmail" type="email" class="auth-input" placeholder="Gmail">
                     <input id="authPass" type="password" class="auth-input" placeholder="Password">
+                    <div class="ts-mini" id="tsEmail"></div>
                 </div>
                 <button class="btn-google" id="emailLogin">Masuk</button>
                 <div class="privacy-note" id="authMsg"></div>
@@ -227,10 +229,34 @@ whenTs(() => turnstile.render('#tsLogin', {
 
 
         // ===== LOGIN [JAGA] =====
-        $('emailLogin').onclick = async () => {
-            const r = await A.loginEmail($('authEmail').value, $('authPass').value);
-            $('authMsg').textContent = r.error ? r.error.message : '';
-        };
+const ts = {};
+function pasangTs(id) {
+    whenTs(() => {
+        if (ts[id]) return;
+        const c = ts[id] = { token: '' };
+        c.widget = turnstile.render('#' + id, {
+            sitekey: TS_SITEKEY,
+            theme: 'dark',
+            callback: (t) => { c.token = t; },
+            'expired-callback': () => { c.token = ''; },
+            'error-callback': () => { c.token = ''; }
+        });
+    });
+}
+const tokenTs = (id) => ts[id] ? ts[id].token : '';
+function resetTs(id) {
+    if (!ts[id]) return;
+    ts[id].token = '';
+    turnstile.reset(ts[id].widget);
+}
+
+$('emailLogin').onclick = async () => {
+    const t = tokenTs('tsEmail');
+    if (!t) { $('authMsg').textContent = 'Tunggu verifikasi CAPTCHA selesai.'; return; }
+    const r = await A.loginEmail($('authEmail').value, $('authPass').value, t);
+    resetTs('tsEmail');
+    $('authMsg').textContent = r.error ? r.error.message : '';
+};
 
         // ===== PINDAH TAMPILAN [JAGA] =====
         function show(v) {
@@ -246,15 +272,15 @@ whenTs(() => turnstile.render('#tsLogin', {
                 registering = true;
                 show(regView);
                 goStep(1);
+                pasangTs('tsReg');
             };
         });
-        goStep(1);
-        show(regView);
         // "Masuk" (di bawah UI daftar) -> form Gmail + password
         $('toLogin').onclick = (e) => {
             e.preventDefault();
             registering = false;
             show(emailView);
+            pasangTs('tsEmail');
             go();
         };
 
@@ -307,7 +333,10 @@ whenTs(() => turnstile.render('#tsLogin', {
                 if (!codeSent) {
                     const pass = $('regPass').value;
                     if (!email || pass.length < 6) return msg('Isi email dan password (min. 6 karakter).');
-                    const r = await A.signup(email, pass);
+                    const t = tokenTs('tsReg');
+if (!t) return msg('Tunggu verifikasi CAPTCHA selesai.');
+const r = await A.signup(email, pass, t);
+resetTs('tsReg');
                     if (r.error) return msg(r.error.message);
                     if (r.data.user && r.data.user.identities && !r.data.user.identities.length)
                         return msg('Email sudah terdaftar. Silakan Masuk.');
