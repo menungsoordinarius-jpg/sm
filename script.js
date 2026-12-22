@@ -169,7 +169,7 @@ function getUser() {
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
                     '<rect width="100" height="100" fill="#9b72cb"/>' +
                     '<text x="50" y="66" font-size="52" text-anchor="middle" fill="#fff">1</text></svg>';
-        return { name: 'User 1', avatar: 'data:image/svg+xml,' + encodeURIComponent(svg) };
+        return { name: 'User 1', avatar: 'data:image/svg+xml,' + encodeURIComponent(svg) }
     }
 
     try { return JSON.parse(localStorage.getItem('sm_user')); } catch (e) { return null; }

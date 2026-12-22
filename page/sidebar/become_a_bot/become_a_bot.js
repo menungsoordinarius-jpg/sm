@@ -27,75 +27,135 @@
     var CODE_TTL = 60;   // [UBAH] detik masa berlaku pairing code
     var QR_TTL = 60;     // [UBAH] detik masa berlaku QR
 
-    // Kekuatan efek kaca cair di panel [UBAH]
-    //   scale  = kekuatan pembengkokan gambar
-    //   bezel  = lebar tepi yang melengkung (px)
-    //   blur   = kekaburan latar (px)
-    //   disp   = pemisahan warna RGB di tepi
-    const CFG = { scale: 240, bezel: 40, blur: 5, disp: 0.1 };
+    // Efek kaca cair di panel [UBAH]
+    //   bezel   = lebar tepi yang melengkung (px)
+    //   kuat    = seberapa jauh gambar dibengkokkan di tepi (kelipatan bezel)
+    //   pangkat = bentuk lengkungan (makin besar = makin menumpuk di tepi)
+    //   disp    = pemisahan warna RGB di tepi
+    //   blur    = kekaburan latar (px), 0 = bening
+    //   sat     = saturasi latar, 1 = normal
+        // bening = lebar tepi yang tidak diburamkan sama sekali (kelipatan bezel)
+    // pudar  = jarak dari tepi sampai blur penuh (kelipatan bezel), makin besar makin halus
+    const CFG = { bezel: 30, kuat: 0.9, pangkat: 2.2, disp: 0.06,
+              blur: 12, sat: 1.35, bening: 0.8, pudar: 1.7,
+              fSebaran: 50, fButiran: 0.07, fSeed: 3 };
+    // filter url() di backdrop-filter hanya jalan di Chromium
+    const CHROMIUM = /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
 
-
-    // =================================================================
-    // 2. DEKORASI (hanya tampilan; tidak mempengaruhi login / bot)
-    // =================================================================
-
-    // ----- 2a. Efek kaca cair di panel .glass -----
-    function build(el) {
-        const w = el.offsetWidth, h = el.offsetHeight;
-        if (!w || !h || (el._gw === w && el._gh === h)) return;
-        el._gw = w; el._gh = h;
-
-        const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28, w / 2, h / 2);
-        const id = 'g' + Math.random().toString(36).slice(2);
-
-        // Peta pembengkokan digambar di canvas
+    // Peta pembengkokan: tiap pixel menyimpan arah & kekuatan geser (R = x, G = y)
+    function makeMap(w, h, r, bezel) {
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
-        const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+        const ctx = c.getContext('2d'), im = ctx.createImageData(w, h), d = im.data;
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
             const px = i + .5 - w / 2, py = j + .5 - h / 2;
             const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
             const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
             const sd = len + Math.min(Math.max(qx, qy), 0) - r;
-            let dx = 0, dy = 0;
-            if (sd < 0 && -sd < CFG.bezel) {
-                const m = (1 + sd / CFG.bezel) ** 1.6;   // [UBAH] makin besar = tepi makin tajam (dulu 2.2)
+            let nx = 0, ny = 0, m = 0;
+            if (sd < 0) {
                 const sx = px < 0 ? -1 : 1, sy = py < 0 ? -1 : 1;
-                const nx = len > 0 ? ox / len * sx : (qx > qy ? sx : 0);
-                const ny = len > 0 ? oy / len * sy : (qx > qy ? 0 : sy);
-                dx = -nx * m; dy = -ny * m * 0.9;
+                if (len > 0) { nx = ox / len * sx; ny = oy / len * sy; }
+                else if (qx > qy) nx = sx; else ny = sy;
+                m = Math.pow(1 - Math.min(-sd / bezel, 1), CFG.pangkat);
             }
             const k = (j * w + i) * 4;
-            d[k] = 128 + dx * 127; d[k + 1] = 128 + dy * 127; d[k + 2] = 128; d[k + 3] = 255;
+            d[k] = 127.5 - nx * m * 127.5;
+            d[k + 1] = 127.5 - ny * m * 127.5;
+            d[k + 2] = 128; d[k + 3] = 255;
         }
-        x.putImageData(im, 0, 0);
-
-        // Filter SVG: pembengkokan terpisah per warna R, G, B
-        const S = CFG.scale, D = CFG.disp;
-        const ch = (n, s, m) =>
-            `<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/>
-             <feColorMatrix in="d${n}" values="${m}" result="${n}"/>`;
-
-        if (el._svg) el._svg.remove();
-        document.body.insertAdjacentHTML('beforeend',
-            `<svg width="0" height="0" style="position:absolute"><filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB">
-             <feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
-             ${ch('r', S * (1 - D), '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}
-             ${ch('g', S, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}
-             ${ch('b', S * (1 + D), '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}
-             <feBlend in="r" in2="g" mode="screen" result="rg"/>
-             <feBlend in="rg" in2="b" mode="screen"/>
-             </filter></svg>`);
-        el._svg = document.body.lastElementChild;
-
-        const f = `blur(${CFG.blur}px) url(#${id}) saturate(1.4)`;   // [UBAH] saturate(1.4) = warna lebih pekat
-        const kaca = el.querySelector('.glass-blur');
-kaca.style.backdropFilter = kaca.style.webkitBackdropFilter = f;
+        ctx.putImageData(im, 0, 0);
+        return c.toDataURL();
+    }
+    
+        // Masker blur: alpha 0 di tepi, naik halus ke 1 di tengah (resolusi kecil, cukup karena halus)
+    function makeMask(w, h, r, bezel) {
+        const mw = Math.max(1, Math.round(w / 4)), mh = Math.max(1, Math.round(h / 4));
+        const sx = w / mw, sy = h / mh;
+        const c = document.createElement('canvas');
+        c.width = mw; c.height = mh;
+        const ctx = c.getContext('2d'), im = ctx.createImageData(mw, mh), d = im.data;
+        const a0 = bezel * CFG.bening, a1 = bezel * CFG.pudar;
+        for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+            const px = (i + .5) * sx - w / 2, py = (j + .5) * sy - h / 2;
+            const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+            const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+            const t = Math.min(Math.max((-sd - a0) / (a1 - a0), 0), 1);
+            d[(j * mw + i) * 4 + 3] = 255 * t * t * (3 - 2 * t);   // hanya alpha yang dipakai
+        }
+        ctx.putImageData(im, 0, 0);
+        return c.toDataURL();
     }
 
-    // Bangun ulang efek setiap ukuran panel berubah
+            function build(el) {
+        const kaca = el.querySelector('.glass-blur');
+        if (!kaca) return;
+
+        const w = Math.round(kaca.offsetWidth), h = Math.round(kaca.offsetHeight);
+        if (!w || !h || (el._gw === w && el._gh === h)) return;
+        el._gw = w; el._gh = h;
+
+        const r = Math.min(parseFloat(getComputedStyle(kaca).borderTopLeftRadius) || 28, w / 2, h / 2);
+        const bezel = Math.min(CFG.bezel, Math.min(w, h) / 2);
+
+        if (!el._f) {
+            const id = 'g' + Math.random().toString(36).slice(2);
+            const ch = (n, m) =>
+                `<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="d${n}"/>
+                 <feColorMatrix in="d${n}" values="${m}" result="${n}"/>`;
+            document.body.insertAdjacentHTML('beforeend',
+                `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                 <filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">
+                 <feImage x="0" y="0" preserveAspectRatio="none" result="map"/>
+                 ${ch('r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}
+                 ${ch('g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}
+                 ${ch('b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}
+                 <feBlend in="r" in2="g" mode="screen" result="rg"/>
+                 <feBlend in="rg" in2="b" mode="screen"/>
+                 </filter>
+                 <filter id="${id}f" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">
+                 <feTurbulence type="fractalNoise" baseFrequency="${CFG.fButiran}" numOctaves="1" seed="${CFG.fSeed}" result="n"/>
+                 <feDisplacementMap in="SourceGraphic" in2="n" scale="${CFG.fSebaran}" xChannelSelector="R" yChannelSelector="G"/>
+                 </filter></svg>`);
+            el._f = document.body.lastElementChild.firstElementChild;
+            el._ff = el._f.nextElementSibling;
+
+            // lapisan liquid: pembengkokan + saturasi
+            kaca.style.backdropFilter = kaca.style.webkitBackdropFilter =
+                `url(#${id})` + (CFG.sat !== 1 ? ` saturate(${CFG.sat})` : '');
+
+            // lapisan frosted tengah: blur + pixel diacak, di bawah .glass-blur
+            if (CFG.blur) {
+                const cs = getComputedStyle(kaca), mid = document.createElement('div');
+                mid.className = 'glass-mid';
+                mid.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:' + cs.borderRadius +
+                    ';mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat';
+                if (cs.zIndex !== 'auto') mid.style.zIndex = cs.zIndex;
+                mid.style.backdropFilter = mid.style.webkitBackdropFilter = `blur(${CFG.blur}px) url(#${id}f)`;
+                kaca.before(mid);
+                el._mid = mid;
+            }
+        }
+
+        const f = el._f, img = f.querySelector('feImage');
+        f.setAttribute('width', w); f.setAttribute('height', h);
+        img.setAttribute('width', w); img.setAttribute('height', h);
+        img.setAttribute('href', makeMap(w, h, r, bezel));
+        el._ff.setAttribute('width', w); el._ff.setAttribute('height', h);
+
+        const S = bezel * CFG.kuat * 2, D = CFG.disp;
+        const sc = [S * (1 + D), S, S * (1 - D)];            // R, G, B
+        f.querySelectorAll('feDisplacementMap').forEach((m, i) => m.setAttribute('scale', sc[i]));
+
+        if (el._mid) {
+            const mk = `url(${makeMask(w, h, r, bezel)})`;
+            el._mid.style.maskImage = el._mid.style.webkitMaskImage = mk;
+        }
+    }
+
     document.querySelectorAll('.glass').forEach(el => {
-        new ResizeObserver(() => build(el)).observe(el);
+        if (!CHROMIUM) return;                               // non-Chromium pakai fallback CSS
+        new ResizeObserver(() => build(el)).observe(el);     // ikut berubah saat tinggi auto / morph
     });
 
     // ----- 2b. Panel bisa digeser jari, lalu memantul kembali -----
