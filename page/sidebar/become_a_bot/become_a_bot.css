@@ -308,6 +308,14 @@
     cursor: not-allowed;
 }
 
+.btn-google:disabled {
+    background: rgba(20, 24, 34, .35);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: rgba(255, 255, 255, .55);
+    border: 1.5px solid rgba(255, 255, 255, .35);
+    cursor: not-allowed;
+}
 
 /* Kolom isian (email, password, username, dll.) */
 .auth-input {
@@ -427,9 +435,7 @@
     margin-top: 6px;
     margin-bottom: 16px;
 }
-.reg-step { width: 100%; 
-     display: none !important;
-}
+.reg-step { width: 100%; }
 
 .steps {
     justify-content: flex-start;
