@@ -426,7 +426,9 @@
     margin-top: 6px;
     margin-bottom: 16px;
 }
-.reg-step { width: 100%; }
+.reg-step { width: 100%; 
+     display: none !important;
+}
 
 .steps {
     justify-content: flex-start;
