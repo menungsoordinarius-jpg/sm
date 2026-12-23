@@ -274,6 +274,7 @@
     margin-top: 10px;
     transform: scale(.9);
 }
+.ts-mini[hidden] { display: none; }
 /* Tombol putih bulat (Google, Masuk, Kirim kode, dll.) — dipertahankan */
 .btn-google {
     align-self: center;

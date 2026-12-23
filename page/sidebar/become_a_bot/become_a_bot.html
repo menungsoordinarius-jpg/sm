@@ -91,19 +91,20 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                 </div>
                 
                 <div class="reg-body">
+
                     <!-- ① Email -->
 <div class="reg-step" data-step="1">
     <input id="regEmail" type="email" class="auth-input" placeholder="Email">
-    <div class="ts-mini" id="tsReg"></div>
 </div>
                     <!-- ② verifikasi -->
 <div class="reg-step" data-step="2" hidden>
-    <div class="otp">
-    <input class="auth-input otp-box" inputmode="numeric" autocomplete="one-time-code"><span>-</span>
-    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
-    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
-    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
-    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
+<div class="otp">
+    <input class="auth-input otp-box" inputmode="numeric" autocomplete="one-time-code">
+    <input class="auth-input otp-box" inputmode="numeric">
+    <input class="auth-input otp-box" inputmode="numeric">
+    <span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric">
+    <input class="auth-input otp-box" inputmode="numeric">
     <input class="auth-input otp-box" inputmode="numeric">
 </div>
 <input id="regCode" type="hidden">
@@ -194,7 +195,9 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                     <div class="done-number" id="doneNumber"></div>
                 </div>
             </div>
-
+            
+            <div class="ts-mini" id="tsReg"></div>
+            
             <button type="button" class="btn-google" id="actionBtn">Minta Kode</button>
             <div class="privacy-note" id="setupNote"></div>
         </div>
@@ -224,8 +227,19 @@ You need a Google account to use your WhatsApp account as a bot. This account is
         // supaya panel tidak langsung loncat ke setup bot.
         let registering = false, shown = false;
         function go() {
-            if (A.user && !registering && !shown) { shown = true; BecomeBot.showSetup(); }
-        }
+    if (!A.user || registering || shown) return;
+    if (A.user.user_metadata?.terdaftar) {
+        shown = true;
+        BecomeBot.showSetup();
+        return;
+    }
+    registering = true;
+    setTimeout(() => {
+        show(regView);
+        goStep(3);
+        msg('Buat password untuk akun kamu.');
+    }, 0);
+}
         go();
         window.addEventListener('smauth-change', go);
         
@@ -398,7 +412,7 @@ const actions = {
         const email = $('regEmail').value.trim();
         const token = $('regCode').value.trim();
         const r = await A.sb.auth.verifyOtp({ email, token, type: 'email' });
-        if (r.error) return msg(r.error.message);
+        if (r.error) return msg('Kode salah atau kedaluwarsa.');
         A.user = r.data.user;
         goStep(3);
     },
@@ -422,7 +436,7 @@ const actions = {
         if (avatarFile) url = await A.uploadAvatar(avatarFile);
         const r = await A.saveProfile({ username, full_name: full, avatar_url: url });
         if (r.error) return msg(r.error.code === '23505' ? 'Username sudah dipakai.' : r.error.message);
-        await A.sb.auth.updateUser({ data: { username, full_name: full } });
+        await A.sb.auth.updateUser({ data: { username, full_name: full, terdaftar: true } });
         goStep(5);
     }
 };
@@ -436,6 +450,48 @@ const actions = {
             catch (e) { msg(e.message); }
             b.disabled = false;
         };
+        
+let sibuk = false, batas = 0;
+
+async function kirimKode() {
+    const email = $('regEmail').value.trim();
+    const t = tokenTs('tsReg');
+    if (!t) { msg('Tunggu verifikasi CAPTCHA selesai.'); return false; }
+    const r = await A.sb.auth.signInWithOtp({ email, options: { captchaToken: t } });
+    resetTs('tsReg');
+    if (r.error) { msg(r.error.message); return false; }
+    batas = Date.now() + 60000;
+    msg('Kode dikirim ke email kamu.');
+    return true;
+}
+actions[1] = async () => { if (await kirimKode()) goStep(2); };
+
+function cekTombol() {
+    const isi = (id) => $(id).value.trim();
+    const b = $('regNext');
+    const penuh = $('regCode').value.length === 6;
+    const sisa = Math.max(0, Math.ceil((batas - Date.now()) / 1000));
+    const siap = {
+        1: isi('regEmail') && tokenTs('tsReg'),
+        2: penuh || (!sisa && tokenTs('tsReg')),
+        3: $('regPass').value.length >= 6,
+        4: isi('regFullname')
+    };
+    if (step === 2) b.textContent = penuh ? 'Verifikasi' : sisa ? 'Kirim kode (' + sisa + ')' : 'Kirim kode';
+    b.disabled = sibuk || (step in siap && !siap[step]);
+    $('tsReg').hidden = step > 2;
+    $('emailLogin').disabled = !(isi('authEmail') && $('authPass').value && tokenTs('tsEmail'));
+}
+setInterval(cekTombol, 300);
+
+$('regNext').onclick = async () => {
+    sibuk = true; cekTombol();
+    const ulang = step === 2 && $('regCode').value.length < 6;
+    try { await (ulang ? kirimKode : actions[step] || (async () => goStep(step + 1)))(); }
+    catch (e) { msg(e.message); }
+    sibuk = false; cekTombol();
+};
+cekTombol();
 
         renderSteps();
     }
