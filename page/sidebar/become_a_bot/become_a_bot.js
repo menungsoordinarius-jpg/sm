@@ -527,7 +527,10 @@ function syncDisabledBorderColor(btn, bgSource) {
 
     // Tampilkan kartu setup. Dipanggil script login di HTML setelah login berhasil.
     function showSetup() {
-        loginView.hidden = true; setupView.hidden = false;
+        loginView.hidden = true;
+$('registerView').hidden = true;
+$('emailView').hidden = true;
+setupView.hidden = false;
         glass.classList.add('is-setup');
         render();
     }
