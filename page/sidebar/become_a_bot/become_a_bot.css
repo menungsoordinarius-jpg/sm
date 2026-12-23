@@ -340,7 +340,8 @@
     font-weight: 600;
 }
 .privacy-note.locked { opacity: .5; pointer-events: none; }
-
+.otp { display: flex; align-items: center; gap: 3px; width: 100%; }
+.otp .otp-box { flex: 1 1 0; width: 0; min-width: 0; padding: 10px 0; margin: 0; text-align: center; }
 
 /* =====================================================================
    4. TAMPILAN DEPAN (Login with Google)
@@ -426,6 +427,16 @@
     margin-bottom: 16px;
 }
 .reg-step { width: 100%; }
+
+.steps {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    padding: 4px 0;
+}
+.steps::before, .steps::after { content: ''; flex: 0 0 calc(50% - 13px); }
+.steps .step-line { flex: 0 0 40px; }
 
 /* Foto profil (langkah 2) */
 .reg-avatar {

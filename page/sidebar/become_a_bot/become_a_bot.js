@@ -166,7 +166,7 @@
     el.style.cursor = 'grab';
 
     el.addEventListener('pointerdown', e => {
-        if (e.target.closest('button, a, input, textarea, select')) return;   // tombol & isian tidak ikut tergeser
+        if (e.target.closest('button, a, input, textarea, select, .steps')) return;   // tombol & isian tidak ikut tergeser
         const r = el.getBoundingClientRect();
         baseL = r.left - x; baseT = r.top - y; pw = r.width; ph = r.height;
         sx = e.clientX; sy = e.clientY; ox = x; oy = y;

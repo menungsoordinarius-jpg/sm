@@ -91,15 +91,29 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                 </div>
                 
                 <div class="reg-body">
-                    <!-- ① Email + verifikasi -->
-                    <div class="reg-step" data-step="1">
-                        <input id="regEmail" class="auth-input" type="email" placeholder="Gmail">
-                        <input id="regPass" class="auth-input" type="password" placeholder="Password (min. 6 karakter)">
-                        <input id="regCode" class="auth-input" inputmode="numeric" placeholder="Kode dari email" hidden>
-                        <div class="ts-mini" id="tsReg"></div>
-                    </div>
+                    <!-- ① Email -->
+<div class="reg-step" data-step="1">
+    <input id="regEmail" type="email" class="auth-input" placeholder="Email">
+    <div class="ts-mini" id="tsReg"></div>
+</div>
+                    <!-- ② verifikasi -->
+<div class="reg-step" data-step="2" hidden>
+    <div class="otp">
+    <input class="auth-input otp-box" inputmode="numeric" autocomplete="one-time-code"><span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric"><span>-</span>
+    <input class="auth-input otp-box" inputmode="numeric">
+</div>
+<input id="regCode" type="hidden">
+</div>
+                    <!-- ③ set password -->
+<div class="reg-step" data-step="3" hidden>
+    <input id="regPass" type="password" class="auth-input" placeholder="Password baru (min. 6)">
+</div>
                     
-                    <!-- ② Foto, username, nama panjang -->
+                    <!-- ④ Foto, username, nama panjang -->
                     <div class="reg-step" data-step="2" hidden>
                         <img id="regAvatar" class="reg-avatar" alt="Foto profil">
                         <input id="regFile" type="file" accept="image/*" hidden>
@@ -107,7 +121,7 @@ You need a Google account to use your WhatsApp account as a bot. This account is
                         <input id="regFullname" class="auth-input" placeholder="Nama panjang">
                     </div>
                     
-                    <!-- ③ Custom -->
+                    <!-- ⑤ Custom -->
                     <div class="reg-step" data-step="3" hidden>
                         <p>Akun kamu siap dipakai.</p>
                     </div>
@@ -294,20 +308,40 @@ $('emailLogin').onclick = async () => {
         const msg = (t) => { $('regMsg').textContent = t || ''; };
 
         // [DEKORASI] Gambar indikator langkah. Gaya lingkaran ada di CSS: .step-dot / .step-line
-        function renderSteps() {
-            let h = '';
-            for (let i = 1; i <= total; i++) {
-                const cls = i < step ? 'done' : (i === step ? 'on' : '');
-                h += '<span class="step-dot ' + cls + '">' + (i < step ? '✓' : i) + '</span>';
-                if (i < total) h += '<span class="step-line ' + (i < step ? 'done' : '') + '"></span>';
-            }
-            $('regSteps').innerHTML = h;
-        }
+function fadeSteps() {
+    const box = $('regSteps'), b = box.getBoundingClientRect();
+    [...box.children].forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - b.left - b.width / 2) / (b.width / 2 || 1);
+        const k = Math.max(0, Math.min(d, 1) - .35) / .65;
+        el.style.filter = k ? 'blur(' + (k * 3) + 'px)' : '';
+        el.style.opacity = 1 - k * .85;
+    });
+}
+
+function renderSteps() {
+    let h = '';
+    for (let i = 1; i <= total; i++) {
+        const cls = i < step ? 'done' : (i === step ? 'on' : '');
+        h += '<span class="step-dot ' + cls + '">' + (i < step ? '✓' : i) + '</span>';
+        if (i < total) h += '<span class="step-line ' + (i < step ? 'done' : '') + '"></span>';
+    }
+    const box = $('regSteps');
+    box.innerHTML = h;
+    box.onscroll = fadeSteps;
+    fadeSteps();
+    setTimeout(() => {
+        const r = box.querySelector('.on').getBoundingClientRect(), b = box.getBoundingClientRect();
+        box.scrollBy({ left: r.left + r.width / 2 - b.left - b.width / 2, behavior: 'smooth' });
+        fadeSteps();
+    }, 350);
+}
 
         // [DEKORASI] Teks tombol utama tiap langkah. Boleh diganti.
         function label() {
-            $('regNext').textContent = step === 1 ? (codeSent ? 'Verifikasi' : 'Kirim kode')
-                                     : step === total ? 'Selesai' : 'Lanjut';
+            $('regNext').textContent = step === 1 ? 'Kirim kode' :
+                 step === 2 ? 'Verifikasi' :
+                 step === total ? 'Selesai' : 'Lanjut';
         }
 
         function goStep(n) {
@@ -330,46 +364,68 @@ $('emailLogin').onclick = async () => {
         // Aksi tombol tiap langkah [JAGA].
         // Langkah yang tidak punya aksi di sini otomatis lanjut ke langkah berikutnya.
         // Pesan di dalam msg('...') adalah teks yang tampil ke pengguna, boleh diganti.
-        const actions = {
-            // Langkah 1: kirim kode ke email, lalu verifikasi kode
-            1: async () => {
-                const email = $('regEmail').value.trim();
-                if (!codeSent) {
-                    const pass = $('regPass').value;
-                    if (!email || pass.length < 6) return msg('Isi email dan password (min. 6 karakter).');
-                    const t = tokenTs('tsReg');
-if (!t) return msg('Tunggu verifikasi CAPTCHA selesai.');
-const r = await A.signup(email, pass, t);
-resetTs('tsReg');
-                    if (r.error) return msg(r.error.message);
-                    if (r.data.user && r.data.user.identities && !r.data.user.identities.length)
-                        return msg('Email sudah terdaftar. Silakan Masuk.');
-                    codeSent = true; $('regCode').hidden = false; label();
-                    msg('Kode dikirim ke email kamu.');
-                } else {
-                    const r = await A.sb.auth.verifyOtp({ email: email, token: $('regCode').value.trim(), type: 'signup' });
-                    if (r.error) return msg(r.error.message);
-                    A.user = r.data.user;
-                    goStep(2);
-                }
-            },
-            // Langkah 2: simpan foto, username, dan nama panjang
-            // Langkah 2: simpan foto, username, dan nama panjang
-            2: async () => {
-                let username = $('regUsername').value.trim().toLowerCase();
-                const full = $('regFullname').value.trim();
-                if (!full) return msg('Isi nama panjang.');
-                if (!username) username = await A.makeUsername(A.user.email);
-                if (!/^[a-z0-9_]{3,20}$/.test(username)) return msg('Username 3-20 karakter: huruf kecil, angka, atau _');
-                if (!(await A.usernameFree(username))) return msg('Username sudah dipakai.');
-                let url = null;
-                if (avatarFile) url = await A.uploadAvatar(avatarFile);
-                const r = await A.saveProfile({ username: username, full_name: full, avatar_url: url });
-                if (r.error) return msg(r.error.code === '23505' ? 'Username sudah dipakai.' : r.error.message);
-                await A.sb.auth.updateUser({ data: { username: username, full_name: full } });
-                goStep(3);
-            }
-        };
+const otp = [...document.querySelectorAll('.otp-box')];
+otp.forEach((el, i) => {
+    el.onfocus = () => el.select();
+    el.oninput = () => {
+        const d = el.value.replace(/\D/g, '');   // bisa lebih dari 1 angka saat ditempel
+        el.value = d.charAt(0);
+        let n = i;
+        for (const angka of d.slice(1)) if (otp[n + 1]) otp[++n].value = angka;
+        if (d) (otp[n + 1] || otp[n]).focus();
+        $('regCode').value = otp.map((x) => x.value).join('');
+    };
+    el.onkeydown = (e) => {
+        if (e.key === 'Backspace' && !el.value) otp[i - 1]?.focus();
+    };
+});
+
+const actions = {
+    // Langkah 1: kirim kode ke email
+    1: async () => {
+        const email = $('regEmail').value.trim();
+        if (!email) return msg('Isi email.');
+        const t = tokenTs('tsReg');
+        if (!t) return msg('Tunggu verifikasi CAPTCHA selesai.');
+        const r = await A.sb.auth.signInWithOtp({ email, options: { captchaToken: t } });
+        resetTs('tsReg');
+        if (r.error) return msg(r.error.message);
+        goStep(2);
+        msg('Kode dikirim ke email kamu.');
+    },
+    // Langkah 2: verifikasi kode
+    2: async () => {
+        const email = $('regEmail').value.trim();
+        const token = $('regCode').value.trim();
+        const r = await A.sb.auth.verifyOtp({ email, token, type: 'email' });
+        if (r.error) return msg(r.error.message);
+        A.user = r.data.user;
+        goStep(3);
+    },
+    // Langkah 3: buat password
+    3: async () => {
+        const pass = $('regPass').value;
+        if (pass.length < 6) return msg('Password minimal 6 karakter.');
+        const r = await A.sb.auth.updateUser({ password: pass });
+        if (r.error) return msg(r.error.message);
+        goStep(4);
+    },
+    // Langkah 4: foto, username, nama panjang
+    4: async () => {
+        let username = $('regUsername').value.trim().toLowerCase();
+        const full = $('regFullname').value.trim();
+        if (!full) return msg('Isi nama panjang.');
+        if (!username) username = await A.makeUsername(A.user.email);
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) return msg('Username 3-20 karakter: huruf kecil, angka, atau _');
+        if (!(await A.usernameFree(username))) return msg('Username sudah dipakai.');
+        let url = null;
+        if (avatarFile) url = await A.uploadAvatar(avatarFile);
+        const r = await A.saveProfile({ username, full_name: full, avatar_url: url });
+        if (r.error) return msg(r.error.code === '23505' ? 'Username sudah dipakai.' : r.error.message);
+        await A.sb.auth.updateUser({ data: { username, full_name: full } });
+        goStep(5);
+    }
+};
         // Langkah terakhir: selesai, buka setup bot
         actions[total] = actions[total] || (async () => { registering = false; go(); });
 
